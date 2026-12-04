@@ -1,0 +1,66 @@
+# ============================================
+# 小说创作工作台 - 公共配置模板
+#
+# 本文件会提交到 GitHub，只能保存占位符和非敏感默认值。
+# 真实 DeepSeek API 密钥必须放在同目录的 config.local.yaml 中。
+# config.local.yaml 已被 .gitignore 忽略，不会提交到版本库。
+#
+# API 配置应用方法：
+# 1. 启动时先读取本文件。
+# 2. 如果存在 config.local.yaml，就用其中的字段递归覆盖本文件，
+#    所以只需要在本地文件里填写需要覆盖的密钥等私有字段。
+# 3. 如果覆盖后的 api_key 仍为空或仍是占位符，则读取环境变量
+#    DEEPSEEK_API_KEY。
+#
+# 本地首次配置：
+#   cp config.yaml config.local.yaml
+# 然后把 config.local.yaml 中的 api_key 改成真实密钥。
+# 也可以通过环境变量配置：
+#   export DEEPSEEK_API_KEY="sk-你的DeepSeek密钥"
+#
+# 禁止把真实密钥写回本文件，禁止使用 git add -f 强制添加本地配置文件。
+# 提交到 GitHub 前可检查：git status --short
+# ============================================
+
+# AI 服务配置（后续可自己添加其他模型）
+ai:
+  provider: "deepseek"
+
+  # 网络超时（秒）
+  timeout: 120
+  # 失败自动重试次数（指数退避）
+  retries: 3
+  # 单次重试最大等待时间（秒）
+  max_retry_delay: 30
+
+  deepseek:
+    # 这里只放占位符；真实密钥写入 config.local.yaml 或 DEEPSEEK_API_KEY。
+    api_key: "sk-你的DeepSeek密钥"
+    base_url: "https://api.deepseek.com"  # 使用 OpenAI 兼容的 Chat Completions 接口
+    model: "deepseek-v4-flash"  # 推荐（便宜）；追求更强写作质量可换 deepseek-v4-pro
+    # 输出上限：思考链与正文共用额度，调高避免长章节被截断
+    max_tokens: 32000
+    temperature: 0.8
+
+# 小说生成参数
+novel:
+  # 每章固定字数范围（项目唯一固定在公共配置中的创作参数）
+  min_words_per_chapter: 2000
+  max_words_per_chapter: 3000
+  # 技术开关：字数不足时自动补写细节，不额外改变创作方向
+  auto_expand: true
+  # 写作风格、目标读者、章节数量由每本书在“构思”页面分别确定，
+  # 保存在各自项目的企划书和大纲中，不要在这里设置默认值。
+
+# 输出配置
+output:
+  directory: "output"
+  # 输出格式: "txt", "md", "docx"（docx 需安装 python-docx）
+  format: "txt"
+  # 是否在每章之间插入分隔线
+  separator: true
+
+# 网页版对话界面
+web:
+  host: "127.0.0.1"  # 只允许本机访问；如需局域网访问可改成 "0.0.0.0"
+  port: 8765

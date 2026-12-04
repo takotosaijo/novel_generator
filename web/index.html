@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说创作工作台</title>
+  <style>
+    :root {
+      --paper: #f6f1e8;
+      --paper-strong: #fffdf8;
+      --ink: #25231f;
+      --muted: #777066;
+      --line: #ded5c7;
+      --line-strong: #c9bcab;
+      --accent: #b4472e;
+      --accent-dark: #873522;
+      --accent-soft: #f1dcd2;
+      --teal: #2f655d;
+      --teal-soft: #dceae5;
+      --gold: #a97b2f;
+      --gold-soft: #f3e8cf;
+      --danger: #a53535;
+      --shadow: 0 18px 50px rgba(61, 48, 35, 0.09);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(180, 71, 46, 0.09), transparent 26rem),
+        radial-gradient(circle at 95% 12%, rgba(47, 101, 93, 0.08), transparent 30rem),
+        var(--paper);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.52; }
+    .hidden { display: none !important; }
+
+    .app-header {
+      position: relative;
+      flex: 0 0 auto;
+      z-index: 20;
+      border-bottom: 1px solid rgba(201, 188, 171, 0.72);
+      background: rgba(246, 241, 232, 0.93);
+      backdrop-filter: blur(16px);
+    }
+    .header-main {
+      width: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+      min-height: 62px;
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-main::-webkit-scrollbar { display: none; }
+    .brand {
+      min-width: 0;
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: #fffaf2;
+      background: linear-gradient(145deg, var(--accent), #7d2d20);
+      box-shadow: 0 8px 20px rgba(180, 71, 46, 0.26);
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 21px;
+      letter-spacing: 0.04em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .main-nav {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(255, 253, 248, 0.62);
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .main-nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 9px 17px;
+      color: var(--muted);
+      background: transparent;
+      transition: 160ms ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--ink); background: #f3ece1; }
+    .nav-btn.active {
+      color: #fff;
+      background: var(--ink);
+      box-shadow: 0 5px 14px rgba(37, 35, 31, 0.2);
+    }
+    .header-spacer { flex: 1; }
+    .project-strip {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+    .project-strip label {
+      display: none;
+    }
+    .project-strip select {
+      width: clamp(185px, 22vw, 310px);
+      min-width: 0;
+    }
+    .project-state {
+      display: none;
+    }
+    .project-state.ready { color: var(--teal); }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      min-height: 0;
+      padding: 16px 26px 20px;
+      overflow: hidden;
+      display: flex;
+    }
+    .view {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      display: none;
+      animation: fade-in 220ms ease;
+    }
+    .view.active { display: block; }
+    .page-shell {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-heading {
+      display: none;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 13px;
+    }
+    .context-actions {
+      flex: 1 1 140px;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .context-actions::-webkit-scrollbar { display: none; }
+    .header-action-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .header-action-group.hidden { display: none !important; }
+    .header-action-group .search-box {
+      width: clamp(150px, 18vw, 230px);
+      flex: 0 0 auto;
+    }
+    .header-action-group .search-box input { height: 34px; font-size: 12px; }
+    .header-action-group .search-box::before { top: 5px; font-size: 16px; }
+    .header-action-group input {
+      height: 34px;
+      width: clamp(145px, 18vw, 230px);
+      min-width: 120px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+    .header-action-group .muted-note { display: none; }
+    .header-action-group button {
+      min-height: 34px;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .header-action-group .reader-toolbar {
+      margin: 0;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .header-action-group .reader-toolbar label { display: none; }
+    .header-action-group select { height: 34px; font-size: 12px; max-width: 190px; }
+    .header-action-group #task-detail-actions { margin: 0; }
+    .header-action-group #task-detail-actions button { min-height: 34px; height: 34px; }
+    .toolbar,
+    .writer-toolbar,
+    .reader-toolbar { display: none !important; }
+    .writer-controls .control-section:last-child { display: none; }
+    .page-heading h2 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 29px;
+      letter-spacing: 0.02em;
+    }
+    .page-heading p {
+      margin: 5px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .heading-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    input, select, textarea {
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--paper-strong);
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    input, select { height: 40px; padding: 0 12px; }
+    textarea { padding: 12px 14px; resize: vertical; line-height: 1.7; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 71, 46, 0.1);
+    }
+    button.primary, button.secondary, button.ghost, button.danger {
+      min-height: 40px;
+      border-radius: 10px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      transition: 150ms ease;
+      white-space: nowrap;
+    }
+    button.primary {
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 8px 18px rgba(180, 71, 46, 0.18);
+    }
+    button.primary:hover:not(:disabled) { background: var(--accent-dark); transform: translateY(-1px); }
+    button.secondary {
+      color: var(--ink);
+      border-color: var(--line-strong);
+      background: var(--paper-strong);
+    }
+    button.secondary:hover:not(:disabled) { border-color: var(--ink); background: #fff; }
+    button.ghost {
+      color: var(--muted);
+      background: transparent;
+    }
+    button.ghost:hover:not(:disabled) { color: var(--ink); background: #eee6da; }
+    button.danger {
+      color: var(--danger);
+      border-color: #e1baba;
+      background: #fff8f7;
+    }
+    button.small { min-height: 31px; height: 31px; padding: 0 10px; font-size: 12px; }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.84);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(249, 245, 238, 0.8);
+    }
+    .panel-head h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 17px;
+    }
+    .panel-head .spacer { flex: 1; }
+    .micro-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(310px, 0.8fr);
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+    #chat {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px;
+      overscroll-behavior: contain;
+      background:
+        linear-gradient(rgba(255, 253, 248, 0.72), rgba(255, 253, 248, 0.72)),
+        repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(201, 188, 171, 0.2) 32px);
+    }
+    .message {
+      max-width: 78%;
+      margin: 0 0 14px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      line-height: 1.75;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .message.ai {
+      border: 1px solid var(--line);
+      border-top-left-radius: 4px;
+      background: var(--paper-strong);
+    }
+    .message.user {
+      margin-left: auto;
+      color: #fff;
+      border-top-right-radius: 4px;
+      background: var(--teal);
+    }
+    .message.system {
+      max-width: 100%;
+      margin: 0 auto 14px;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: #eee8dd;
+      text-align: center;
+      font-size: 12px;
+    }
+    .chat-compose {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 9px;
+      padding: 13px;
+      border-top: 1px solid var(--line);
+      background: var(--paper-strong);
+    }
+    .chat-compose input { flex: 1; min-width: 0; }
+    .brief-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+    .brief-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .brief-group {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .brief-group:last-child { border-bottom: 0; }
+    .brief-label {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+    .brief-value { font-size: 13px; line-height: 1.7; word-break: break-word; }
+    .brief-list { display: grid; gap: 7px; }
+    .brief-item {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #f3eee5;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .brief-empty { color: #aaa093; font-style: italic; }
+    .chat-stats {
+      padding: 10px 16px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 11px;
+      background: #f8f3eb;
+    }
+
+    .outline-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(230px, 0.34fr) minmax(0, 1fr);
+      gap: 15px;
+    }
+    .outline-index,
+    .outline-detail {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .outline-index-head,
+    .outline-detail-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .outline-index-head h3,
+    .outline-detail-head h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 17px;
+    }
+    .outline-index-head .spacer,
+    .outline-detail-head .spacer { flex: 1; }
+    .outline-chapter-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+      overscroll-behavior: contain;
+    }
+    .outline-chapter-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+    }
+    .outline-chapter-item:hover { background: #f2ece2; }
+    .outline-chapter-item.active {
+      color: #fff;
+      background: var(--teal);
+    }
+    .outline-chapter-item .chapter-index {
+      width: 32px;
+      color: var(--muted);
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+    .outline-chapter-item.active .chapter-index { color: rgba(255,255,255,.68); }
+    .outline-chapter-item .title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+    .outline-detail-content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: clamp(20px, 3vw, 42px);
+      overscroll-behavior: contain;
+      background:
+        linear-gradient(rgba(255, 253, 249, 0.91), rgba(255, 253, 249, 0.91)),
+        repeating-linear-gradient(0deg, transparent, transparent 31px, rgba(201, 188, 171, .18) 32px);
+    }
+    .chapter-number {
+      font-family: "Songti SC", "STSong", serif;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .outline-detail-title {
+      margin: 8px 0 18px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: clamp(23px, 3vw, 34px);
+      line-height: 1.35;
+    }
+    .outline-summary {
+      color: #4d4840;
+      line-height: 1.9;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+    .outline-meta {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    .outline-events {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      color: #4f4a42;
+      background: #f3ede4;
+      line-height: 1.75;
+      font-size: 13px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 15px;
+    }
+    .paginated-cards {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      grid-auto-rows: minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .project-card {
+      position: relative;
+      min-height: 0;
+      height: 100%;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 248, 0.9);
+      box-shadow: 0 12px 30px rgba(65, 51, 37, 0.06);
+      cursor: pointer;
+      overflow: hidden;
+      transition: 180ms ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .project-card::after {
+      content: "";
+      position: absolute;
+      right: -42px;
+      bottom: -52px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      opacity: 0.54;
+    }
+    .project-card:hover {
+      transform: translateY(-3px);
+      border-color: #b9a58f;
+      box-shadow: 0 20px 40px rgba(65, 51, 37, 0.12);
+    }
+    .project-card.current { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+    .project-card h3 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 21px;
+      line-height: 1.35;
+    }
+    .card-synopsis {
+      position: relative;
+      z-index: 1;
+      min-height: 0;
+      color: #625c53;
+      line-height: 1.65;
+      font-size: 13px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--teal);
+      background: var(--teal-soft);
+      font-size: 11px;
+    }
+    .tag.warm { color: #8b5b1e; background: var(--gold-soft); }
+    .tag.muted { color: var(--muted); background: #eee8de; }
+    .card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .card-footer .open-hint { margin-left: auto; color: var(--accent); font-weight: 700; }
+    .toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .search-box { width: min(420px, 100%); position: relative; }
+    .search-box input { width: 100%; padding-left: 36px; }
+    .search-box::before {
+      content: "⌕";
+      position: absolute;
+      top: 8px;
+      left: 13px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .pagination-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding-top: 10px;
+    }
+    .page-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--paper-strong);
+    }
+    .page-btn.active {
+      color: #fff;
+      border-color: var(--teal);
+      background: var(--teal);
+    }
+    .page-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); }
+    .page-summary { min-width: 80px; color: var(--muted); text-align: center; font-size: 11px; }
+
+    .writer-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    .writer-toolbar h2 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 26px;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #writer-book-summary {
+      max-width: 42%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      flex: 0 1 auto;
+    }
+    .writer-toolbar .spacer { flex: 1; }
+    .writer-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 260px;
+      gap: 15px;
+      align-items: stretch;
+    }
+    .chapter-sidebar, .writer-controls {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .chapter-list {
+      flex: 1;
+      min-height: 0;
+      padding: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 10px 11px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+    }
+    .chapter-item:hover { background: #f2ece2; }
+    .chapter-item.active { color: #fff; background: var(--teal); }
+    .chapter-index {
+      width: 31px;
+      color: var(--muted);
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 13px;
+    }
+    .chapter-item.active .chapter-index { color: rgba(255,255,255,.68); }
+    .chapter-item-title { flex: 1; min-width: 0; }
+    .chapter-item-title div:first-child {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 12px;
+    }
+    .chapter-item-sub { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .chapter-item.active .chapter-item-sub { color: rgba(255,255,255,.62); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cfc5b8;
+      flex: 0 0 auto;
+    }
+    .dot.generated { background: var(--accent); }
+    .chapter-item.active .dot { background: #fff; }
+
+    .editor-panel {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .editor-titlebar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .editor-titlebar h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 19px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: #eae4da;
+      font-size: 10px;
+    }
+    .status-pill.generated { color: var(--teal); background: var(--teal-soft); }
+    .editor-titlebar .spacer { flex: 1; }
+    #chapter-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      padding: 28px clamp(22px, 5vw, 62px);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      resize: none;
+      color: #2a2722;
+      background: #fffefb;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: 17px;
+      line-height: 1.95;
+    }
+    #chapter-editor:focus { box-shadow: inset 0 0 0 2px rgba(180, 71, 46, .06); }
+    .editor-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .word-count { color: var(--muted); font-size: 12px; }
+    .dirty-mark { color: var(--accent); font-size: 11px; }
+    .editor-footer .spacer { flex: 1; }
+
+    .control-section {
+      flex: 0 0 auto;
+      padding: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+    .control-section:last-child { border-bottom: 0; }
+    .control-section h4 {
+      margin: 0 0 11px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+    .range-grid {
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+    .range-grid span { text-align: center; color: var(--muted); }
+    .range-label {
+      margin: 10px 0;
+      padding: 9px;
+      border-radius: 8px;
+      color: var(--teal);
+      background: var(--teal-soft);
+      text-align: center;
+      font-size: 11px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 10px 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .check-row input { width: 15px; height: 15px; accent-color: var(--accent); }
+    .full-button { width: 100%; }
+    .muted-note {
+      margin-top: 9px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 11px;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      padding: 35px 20px;
+      color: var(--muted);
+      border: 1px dashed var(--line-strong);
+      border-radius: 13px;
+      background: rgba(255, 253, 248, 0.5);
+      text-align: center;
+      line-height: 1.7;
+    }
+    .empty strong { color: var(--ink); font-family: "Songti SC", "STSong", serif; font-size: 18px; }
+    .loading { padding: 45px; color: var(--muted); text-align: center; }
+
+    .reader-toolbar {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .reader-toolbar .spacer { flex: 1; }
+    .reader-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+    .reader-books {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    #reader-book-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .reader-book {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      background: transparent;
+      text-align: left;
+    }
+    .reader-book:hover { background: #f3ede4; }
+    .reader-book.active { color: #fff; background: var(--teal); border-color: var(--teal); }
+    .reader-book strong { display: block; font-family: "Songti SC", "STSong", serif; font-size: 15px; }
+    .reader-book span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .reader-book.active span { color: rgba(255,255,255,.66); }
+    .reader-paper {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .reader-paper-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .reader-paper-head h3 { margin: 0; font-family: "Songti SC", "STSong", serif; font-size: 18px; }
+    .reader-paper-head .spacer { flex: 1; }
+    .reader-content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      max-width: 790px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px clamp(22px, 6vw, 76px);
+      white-space: pre-wrap;
+      font-family: "Songti SC", "STSong", "SimSun", serif;
+      font-size: 17px;
+      line-height: 2.05;
+      background:
+        linear-gradient(rgba(255, 254, 251, 0.94), rgba(255, 254, 251, 0.94)),
+        repeating-linear-gradient(0deg, transparent, transparent 33px, rgba(201, 188, 171, 0.2) 34px);
+    }
+    .reader-nav {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-top: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .reader-nav .spacer { flex: 1; }
+    .export-select { height: 34px; font-size: 12px; }
+
+    .task-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(260px, 0.36fr) minmax(0, 1fr);
+      gap: 15px;
+    }
+    .task-sidebar,
+    .task-detail {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .task-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 13px;
+      align-content: start;
+      overflow-y: auto;
+      padding: 10px;
+      overscroll-behavior: contain;
+    }
+    .task-card { padding: 17px; }
+    .task-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .task-head h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 18px;
+    }
+    .task-head .spacer { flex: 1; }
+    .task-status {
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: #ece6dc;
+      font-size: 11px;
+    }
+    .task-status.running { color: #8b5b1e; background: var(--gold-soft); }
+    .task-status.done { color: var(--teal); background: var(--teal-soft); }
+    .task-status.error { color: var(--danger); background: #f5dddd; }
+    .task-meta { margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .task-progress {
+      flex: 1;
+      min-height: 0;
+      margin: 12px 0 0;
+      padding: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      white-space: pre-wrap;
+      color: #5f594f;
+      border-radius: 9px;
+      background: #f2ece2;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .task-actions { display: flex; gap: 7px; }
+    .task-list-item {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--ink);
+      background: #fffdf9;
+      text-align: left;
+    }
+    .task-list-item:hover { border-color: var(--line-strong); background: #fff; }
+    .task-list-item.active { border-color: var(--teal); background: var(--teal-soft); }
+    .task-list-item strong { display: block; font-size: 13px; line-height: 1.5; }
+    .task-list-item span { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .task-detail-head {
+      flex: 0 0 auto;
+      padding: 15px 17px;
+      border-bottom: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .task-detail-head h3 { margin: 0 0 7px; font-family: "Songti SC", "STSong", serif; font-size: 18px; }
+    .task-detail-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 13px;
+    }
+
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(30, 27, 23, 0.46);
+      backdrop-filter: blur(4px);
+    }
+    .modal-mask.show { display: flex; }
+    .modal-box {
+      width: min(880px, 100%);
+      max-height: min(88vh, 920px);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #cfc2b1;
+      border-radius: 17px;
+      background: var(--paper-strong);
+      box-shadow: 0 30px 90px rgba(20, 17, 14, 0.3);
+      overflow: hidden;
+    }
+    .modal-box.narrow { width: min(610px, 100%); }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #f8f3eb;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 19px;
+    }
+    .modal-head .spacer { flex: 1; }
+    .modal-body { padding: 18px; overflow-y: auto; }
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 13px 18px;
+      border-top: 1px solid var(--line);
+      background: #f9f5ee;
+    }
+    .form-grid { display: grid; gap: 13px; }
+    .form-field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+    .form-field input, .form-field textarea { width: 100%; }
+    .history-list { display: grid; gap: 10px; }
+    .history-record {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fffdf9;
+      overflow: hidden;
+    }
+    .history-record-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f1e8;
+      font-size: 12px;
+    }
+    .history-record-head .spacer { flex: 1; }
+    .history-record-body { padding: 12px 13px; }
+    .history-record-body pre {
+      margin: 0;
+      padding: 10px;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      color: #4f4a42;
+      border-radius: 8px;
+      background: #f3ede4;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .change-block { margin-bottom: 11px; }
+    .change-block:last-child { margin-bottom: 0; }
+    .change-label { margin-bottom: 4px; color: var(--muted); font-size: 10px; }
+    .change-before, .change-after {
+      padding: 8px 10px;
+      border-radius: 7px;
+      line-height: 1.6;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .change-before { color: #8a4545; background: #faeeee; }
+    .change-after { color: #256155; background: #e9f4ef; }
+    .history-empty { padding: 35px; color: var(--muted); text-align: center; }
+
+    #toast {
+      position: fixed;
+      z-index: 200;
+      right: 24px;
+      bottom: 24px;
+      display: none;
+      max-width: min(420px, calc(100vw - 40px));
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--ink);
+      box-shadow: 0 15px 35px rgba(0,0,0,.22);
+      font-size: 13px;
+    }
+    #toast.error { background: var(--danger); }
+
+    @media (max-width: 1120px) {
+      .writer-layout {
+        grid-template-columns: 210px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) 188px;
+      }
+      .writer-controls {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr;
+        overflow: hidden;
+      }
+      .writer-controls .panel-head { display: none; }
+      .writer-controls .control-section {
+        min-height: 0;
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+      }
+      .writer-controls .control-section:last-child { border-right: 0; }
+    }
+    @media (max-width: 860px) {
+      .header-main { flex-wrap: nowrap; gap: 12px; padding-top: 10px; padding-bottom: 7px; }
+      .brand { min-width: 0; }
+      .brand p { display: none; }
+      .main-nav { min-width: 0; overflow-x: auto; }
+      .header-spacer { display: none; }
+      .project-strip { flex-wrap: wrap; }
+      .project-state { display: none; }
+      main { padding: 12px 14px 14px; }
+      .page-heading { margin-bottom: 9px; }
+      .page-heading h2 { font-size: 24px; }
+      .page-heading p { display: none; }
+      .concept-grid { grid-template-columns: minmax(0, 1fr) 260px; gap: 10px; }
+      .outline-layout { grid-template-columns: 195px minmax(0, 1fr); gap: 10px; }
+      .reader-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 118px minmax(0, 1fr);
+      }
+      .reader-books { height: 118px; }
+      .reader-books .panel-head { display: none; }
+      #reader-book-list {
+        height: 100%;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .reader-book {
+        min-width: 190px;
+        border-bottom: 0;
+        border-right: 1px solid var(--line);
+      }
+    }
+    @media (max-width: 700px) {
+      .brand { display: none; }
+      .header-main { gap: 7px; padding-left: 8px; padding-right: 8px; }
+      .main-nav { padding: 3px; }
+      .nav-btn { padding: 7px 6px; font-size: 11px; }
+      .project-strip { gap: 4px; }
+      .project-strip select { width: 120px; font-size: 11px; padding: 0 6px; }
+      #btn-new-project { padding: 0 7px; font-size: 11px; }
+      .context-actions { gap: 4px; min-width: 110px; }
+      .header-action-group { gap: 4px; }
+      .header-action-group button { padding: 0 6px; font-size: 11px; }
+      .outline-layout { grid-template-columns: 145px minmax(0, 1fr); }
+      .outline-index-head, .outline-detail-head { padding: 10px; }
+      .writer-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 96px minmax(0, 1fr) 160px;
+      }
+      .chapter-sidebar { height: 96px; }
+      .chapter-sidebar .panel-head { display: none; }
+      #writer-chapter-list {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .chapter-item { min-width: 170px; }
+      .writer-controls {
+        grid-column: 1;
+        grid-template-columns: 1fr;
+      }
+      .writer-controls .control-section { padding: 8px; }
+      .writer-controls .control-section h4 { margin-bottom: 5px; }
+      .writer-controls .range-grid input { height: 32px; }
+      .writer-controls .range-label { margin: 4px 0; padding: 5px; }
+      .writer-controls .check-row { margin: 4px 0; }
+      .writer-controls .full-button { min-height: 35px; height: 35px; }
+      .writer-controls .muted-note { display: none; }
+      .writer-toolbar { gap: 7px; margin-bottom: 7px; }
+      .writer-toolbar h2 { font-size: 17px; flex: 1; }
+      #writer-book-summary { display: none; }
+      .writer-toolbar .spacer { display: none; }
+      .writer-toolbar button { min-height: 34px; height: 34px; padding: 0 10px; font-size: 12px; }
+      .range-label { margin: 6px 0; }
+      .check-row { margin: 6px 0; }
+      .task-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 112px minmax(0, 1fr);
+      }
+      .task-sidebar { height: 112px; }
+      .task-sidebar .panel-head { display: none; }
+      .task-grid {
+        display: flex;
+        gap: 7px;
+        padding: 7px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .task-list-item { min-width: 190px; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 10px 10px 12px; }
+      .header-main, .project-strip { padding-left: 13px; padding-right: 13px; }
+      .project-strip select { min-width: 0; flex: 1; }
+      .nav-btn { padding: 8px 11px; font-size: 12px; }
+      .message { max-width: 92%; }
+      .concept-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) 150px;
+      }
+      .brief-panel { height: 150px; }
+      .brief-panel .panel-head { padding: 9px 12px; }
+      .brief-scroll { padding: 10px; }
+      .cards { grid-template-columns: 1fr; }
+      .writer-toolbar { flex-wrap: wrap; }
+      .modal-mask { padding: 9px; }
+      .modal-body { padding: 13px; }
+      .outline-layout { grid-template-columns: 112px minmax(0, 1fr); }
+      .outline-chapter-item { padding: 8px 5px; }
+      .outline-chapter-item .chapter-index { width: 23px; }
+      .reader-toolbar { gap: 6px; }
+      .reader-toolbar label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-main">
+      <div class="brand">
+        <div class="brand-mark">文</div>
+        <div>
+          <h1>小说创作工作台</h1>
+          <p>Project-based writing studio</p>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <button class="nav-btn active" data-view="concept">构思</button>
+        <button class="nav-btn" data-view="outline">大纲</button>
+        <button class="nav-btn" data-view="writer">章节创作</button>
+        <button class="nav-btn" data-view="works">作品库</button>
+        <button class="nav-btn" data-view="tasks">任务</button>
+      </nav>
+      <div class="project-strip">
+        <label for="project-select">当前项目</label>
+        <select id="project-select" title="切换项目"></select>
+        <button id="btn-new-project" class="secondary small">＋ 项目</button>
+        <span id="project-state" class="project-state">正在读取项目…</span>
+      </div>
+      <div id="context-actions" class="context-actions"></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-concept" class="view active">
+      <div class="page-shell">
+        <div class="page-heading">
+          <div>
+            <h2>构思</h2>
+            <p>与 AI 确定题材、人物和写作规则。聊天内容在面板内滚动，输入框始终固定在底部。</p>
+          </div>
+          <div class="heading-actions">
+            <button id="btn-view-outline" class="secondary" disabled>大纲</button>
+            <button id="btn-reset-chat" class="ghost">清空</button>
+            <button id="btn-generate-outline" class="primary" disabled>生成</button>
+          </div>
+        </div>
+        <div class="concept-grid">
+          <section class="panel chat-panel">
+            <div class="panel-head">
+              <div>
+                <div class="micro-label">AI 策划编辑</div>
+                <h3 id="chat-project-title">当前项目</h3>
+              </div>
+              <div class="spacer"></div>
+              <span id="chat-generating" class="status-pill hidden">大纲生成中</span>
+            </div>
+            <div id="chat"></div>
+            <div id="chat-stats" class="chat-stats">准备开始构思</div>
+            <div class="chat-compose">
+              <input id="chat-input" autocomplete="off" placeholder="说说你的想法，例如：我想写古言重生，女主不要太弱…">
+              <button id="btn-send" class="primary">发送</button>
+            </div>
+          </section>
+          <aside class="panel brief-panel">
+            <div class="panel-head">
+              <div>
+                <div class="micro-label">实时整理</div>
+                <h3>项目关键信息</h3>
+              </div>
+              <div class="spacer"></div>
+              <span id="brief-ready" class="status-pill">待完善</span>
+            </div>
+            <div id="brief" class="brief-scroll"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-outline" class="view">
+      <div class="page-shell">
+        <div class="page-heading">
+          <div>
+            <h2>章节大纲</h2>
+            <p>左侧选择章节，右侧查看和修改。页面本身不滚动，操作按钮固定在顶部。</p>
+          </div>
+          <div class="heading-actions">
+            <button id="btn-outline-back-concept" class="ghost">返回</button>
+            <button id="btn-all-outline-history" class="secondary" disabled>全部记录</button>
+          </div>
+        </div>
+        <div class="outline-layout">
+          <aside class="panel outline-index">
+            <div class="outline-index-head">
+              <h3>章节目录</h3>
+              <div class="spacer"></div>
+              <span id="outline-count" class="tag muted">尚无大纲</span>
+            </div>
+            <div id="outline-chapter-list" class="outline-chapter-list"></div>
+          </aside>
+          <section class="panel outline-detail">
+            <div class="outline-detail-head">
+              <h3 id="outline-detail-heading">大纲详情</h3>
+              <div class="spacer"></div>
+              <button id="btn-edit-outline-chapter" class="primary small" disabled>修改</button>
+              <button id="btn-current-outline-history" class="secondary small" disabled>记录</button>
+            </div>
+            <div id="outline-detail-content" class="outline-detail-content"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-writer" class="view">
+      <div id="writer-list" class="page-shell">
+        <div class="page-heading">
+          <div>
+            <h2>章节创作</h2>
+            <p>每个项目是一本独立小说。可填写起始章和结束章批量生成，系统会自动计算章节数量，单章生成时填写相同数字即可。</p>
+          </div>
+          <div class="heading-actions">
+            <button id="btn-writer-new-project" class="primary">＋ 新建项目</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><input id="writer-search" placeholder="按书名搜索项目"></div>
+          <span id="writer-card-count" class="muted-note"></span>
+        </div>
+        <div id="writer-cards" class="cards paginated-cards"></div>
+        <div id="writer-pagination" class="pagination-bar"></div>
+      </div>
+
+      <div id="writer-workspace" class="page-shell hidden">
+        <div class="writer-toolbar">
+          <button id="btn-writer-back" class="secondary">← 返回项目</button>
+          <h2 id="writer-book-title">章节创作</h2>
+          <span id="writer-book-summary" class="muted-note"></span>
+          <div class="spacer"></div>
+          <button id="btn-refresh-writer" class="ghost">刷新</button>
+        </div>
+        <div class="writer-layout">
+          <aside class="panel chapter-sidebar">
+            <div class="panel-head">
+              <h3>章节列表</h3>
+              <div class="spacer"></div>
+              <span id="writer-chapter-count" class="tag muted">0 章</span>
+            </div>
+            <div id="writer-chapter-list" class="chapter-list"></div>
+          </aside>
+
+          <section class="panel editor-panel">
+            <div class="editor-titlebar">
+              <h3 id="editor-chapter-title">选择章节</h3>
+              <span id="editor-generated-state" class="status-pill">未生成</span>
+              <div class="spacer"></div>
+              <span id="editor-save-state" class="dirty-mark"></span>
+            </div>
+            <textarea id="chapter-editor" spellcheck="false" placeholder="从左侧选择章节开始创作…"></textarea>
+            <div class="editor-footer">
+              <span id="chapter-word-count" class="word-count">0 字</span>
+              <span class="muted-note">字数统计忽略空格和换行</span>
+              <div class="spacer"></div>
+              <button id="btn-chapter-history" class="secondary">修改记录</button>
+              <button id="btn-save-chapter" class="primary">保存正文</button>
+            </div>
+          </section>
+
+          <aside class="panel writer-controls">
+            <div class="panel-head">
+              <div>
+                <div class="micro-label">Generate</div>
+                <h3>生成章节</h3>
+              </div>
+            </div>
+            <div class="control-section">
+              <h4>章节范围</h4>
+              <div class="range-grid">
+                <input id="range-start" type="number" min="1" value="1" aria-label="起始章">
+                <span>到</span>
+                <input id="range-end" type="number" min="1" value="1" aria-label="结束章">
+              </div>
+              <div id="range-label" class="range-label">第 1 到 1 章，共 1 章</div>
+              <label class="check-row"><input id="range-overwrite" type="checkbox"> 允许覆盖已生成章节</label>
+              <button id="btn-generate-range" class="primary full-button">生成所选章节</button>
+              <div class="muted-note">只生成大纲中存在的连续章节。生成期间当前项目暂时不能编辑，其他项目不受影响。</div>
+            </div>
+            <div class="control-section">
+              <h4>当前章节</h4>
+              <button id="btn-refresh-chapter" class="secondary full-button">重新载入正文</button>
+              <div class="muted-note">保存后会自动记录被修改的句子，可在“修改记录”中一键回退。</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-works" class="view">
+      <div id="works-list" class="page-shell">
+        <div class="page-heading">
+          <div>
+            <h2>作品库</h2>
+            <p>这里提供只读阅读体验。按章节阅读、切换书目，并可将当前章节或整本作品导出为 TXT、Markdown 或 DOCX。</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="search-box"><input id="work-search" placeholder="按书名搜索作品"></div>
+          <span id="work-card-count" class="muted-note"></span>
+        </div>
+        <div id="work-cards" class="cards paginated-cards"></div>
+        <div id="work-pagination" class="pagination-bar"></div>
+      </div>
+
+      <div id="reader" class="page-shell hidden">
+        <div class="reader-toolbar">
+          <button id="btn-reader-back" class="secondary">← 返回作品库</button>
+          <div class="spacer"></div>
+          <label class="muted-note" for="reader-book-select">切换书目</label>
+          <select id="reader-book-select"></select>
+          <label class="muted-note" for="reader-format">导出格式</label>
+          <select id="reader-format" class="export-select">
+            <option value="txt">TXT</option>
+            <option value="md">Markdown</option>
+            <option value="docx">DOCX</option>
+          </select>
+          <button id="btn-export-chapter" class="secondary">导出本章</button>
+          <button id="btn-export-book" class="primary">导出整本</button>
+        </div>
+        <div class="reader-layout">
+          <aside class="panel reader-books">
+            <div class="panel-head"><h3 id="reader-side-title">作品列表</h3></div>
+            <div id="reader-book-list"></div>
+          </aside>
+          <article class="panel reader-paper">
+            <div class="reader-paper-head">
+              <h3 id="reader-title">正在阅读</h3>
+              <div class="spacer"></div>
+              <select id="reader-chapter-select" aria-label="选择章节"></select>
+            </div>
+            <div id="reader-content" class="reader-content"></div>
+            <div class="reader-nav">
+              <button id="btn-prev-chapter" class="secondary">← 上一章</button>
+              <span id="reader-progress" class="muted-note"></span>
+              <div class="spacer"></div>
+              <button id="btn-next-chapter" class="secondary">下一章 →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-tasks" class="view">
+      <div class="page-shell">
+        <div class="page-heading">
+          <div>
+            <h2>任务中心</h2>
+            <p>左侧选择任务，右侧查看日志和操作。日志仅在自己的面板内滚动。</p>
+          </div>
+          <div class="heading-actions">
+            <button id="btn-refresh-tasks" class="secondary">刷新任务</button>
+          </div>
+        </div>
+        <div class="task-layout">
+          <aside class="panel task-sidebar">
+            <div class="panel-head">
+              <h3>任务列表</h3>
+              <div class="spacer"></div>
+              <span id="task-count" class="tag muted">0 个</span>
+            </div>
+            <div id="task-list" class="task-grid"></div>
+          </aside>
+          <section class="panel task-detail">
+            <div class="task-detail-head">
+              <h3 id="task-detail-title">选择任务</h3>
+              <div id="task-detail-meta" class="task-meta"></div>
+            </div>
+            <div class="task-detail-body">
+              <div class="task-actions" id="task-detail-actions"></div>
+              <div id="task-log" class="task-progress">选择左侧任务查看生成进度。</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal-mask">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">对话框</h3>
+        <div class="spacer"></div>
+        <button id="modal-close" class="ghost small">关闭</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let projects = [];
+    let currentProjectId = "";
+    let currentBrief = {};
+    let currentOutline = null;
+    let outlineChapterNum = null;
+    let activeView = "concept";
+    let writerDetail = null;
+    let writerChapterNum = null;
+    let writerChapterGenerated = false;
+    let writerDirty = false;
+    let writerPage = 1;
+    let writerPageSize = 6;
+    let worksCache = [];
+    let readingProjectId = "";
+    let readingDetail = null;
+    let readingChapterNum = null;
+    let worksPage = 1;
+    let worksPageSize = 6;
+    let selectedTaskId = "";
+    let tasksCache = [];
+    let taskStatusSnapshot = {};
+    let taskLogCache = {};
+    let toastTimer = null;
+    let tasksTimer = null;
+
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function safe(value, fallback = "未定") {
+      const text = String(value == null ? "" : value).trim();
+      return text || fallback;
+    }
+
+    function fmtTime(value) {
+      if (!value) return "暂无记录";
+      const date = new Date(Number(value) * 1000);
+      if (Number.isNaN(date.getTime())) return String(value);
+      return date.toLocaleString("zh-CN", { hour12: false });
+    }
+
+    function countChars(text) {
+      return String(text || "").replace(/\s/g, "").length;
+    }
+
+    async function request(path, options = {}) {
+      const response = await fetch(path, options);
+      let data = {};
+      try { data = await response.json(); } catch (error) { data = {}; }
+      if (!response.ok) throw new Error(data.error || `请求失败（${response.status}）`);
+      if (data && data.error) throw new Error(data.error);
+      return data;
+    }
+
+    async function get(path) {
+      return request(path);
+    }
+
+    async function post(path, body) {
+      return request(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
+    }
+
+    async function optionalGet(path) {
+      try { return await get(path); } catch (error) { return null; }
+    }
+
+    function toast(message, isError = false) {
+      const element = $("toast");
+      element.textContent = message;
+      element.className = isError ? "error" : "";
+      element.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { element.style.display = "none"; }, 3200);
+    }
+
+    function openModal(title, body, footer = "", narrow = false) {
+      $("modal-title").textContent = title;
+      $("modal-body").innerHTML = body;
+      $("modal-foot").innerHTML = footer;
+      $("modal-box").classList.toggle("narrow", narrow);
+      $("modal").classList.add("show");
+    }
+
+    function closeModal() {
+      $("modal").classList.remove("show");
+    }
+
+    $("modal-close").onclick = closeModal;
+    $("modal").addEventListener("click", (event) => {
+      if (event.target === $("modal")) closeModal();
+    });
+
+    const headerActionGroups = {};
+
+    function headerActionGroup(name, ids) {
+      const group = document.createElement("div");
+      group.className = "header-action-group hidden";
+      group.dataset.actionGroup = name;
+      ids.forEach((id) => {
+        const element = $(id);
+        if (element) group.appendChild(element);
+      });
+      $("context-actions").appendChild(group);
+      headerActionGroups[name] = group;
+      return group;
+    }
+
+    function setupHeaderActionGroups() {
+      headerActionGroup("concept", [
+        "btn-view-outline",
+        "btn-reset-chat",
+        "btn-generate-outline"
+      ]);
+      headerActionGroup("outline", [
+        "btn-outline-back-concept",
+        "btn-all-outline-history",
+        "btn-edit-outline-chapter",
+        "btn-current-outline-history"
+      ]);
+      headerActionGroup("writer-list", ["writer-search"]);
+      headerActionGroup("writer-workspace", [
+        "btn-writer-back",
+        "btn-refresh-writer",
+        "btn-refresh-chapter",
+        "btn-chapter-history",
+        "btn-generate-range",
+        "btn-save-chapter"
+      ]);
+      headerActionGroup("works-list", ["work-search"]);
+      headerActionGroup("reader", [
+        "btn-reader-back",
+        "reader-book-select",
+        "reader-format",
+        "btn-export-chapter",
+        "btn-export-book"
+      ]);
+      headerActionGroup("tasks", ["btn-refresh-tasks", "task-detail-actions"]);
+
+      $("btn-writer-back").textContent = "← 项目";
+      $("btn-refresh-writer").textContent = "刷新";
+      $("btn-refresh-chapter").textContent = "重载正文";
+      $("btn-chapter-history").textContent = "记录";
+      $("btn-generate-range").textContent = "生成";
+      $("btn-save-chapter").textContent = "保存";
+      $("btn-reader-back").textContent = "← 作品";
+      $("btn-export-chapter").textContent = "本章";
+      $("btn-export-book").textContent = "整本";
+      $("btn-refresh-tasks").textContent = "刷新";
+      $("reader-book-select").title = "切换书目";
+      $("reader-format").title = "导出格式";
+    }
+
+    function syncHeaderActionGroups() {
+      const visibleGroup = activeView === "writer"
+        ? ($("writer-list").classList.contains("hidden") ? "writer-workspace" : "writer-list")
+        : activeView === "works"
+          ? ($("works-list").classList.contains("hidden") ? "reader" : "works-list")
+          : activeView;
+      Object.entries(headerActionGroups).forEach(([name, group]) => {
+        group.classList.toggle("hidden", name !== visibleGroup);
+      });
+    }
+
+    function switchView(view) {
+      activeView = view;
+      document.querySelectorAll(".view").forEach((element) => {
+        element.classList.toggle("active", element.id === `view-${view}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.view === view);
+      });
+      if (view === "concept") loadConcept();
+      if (view === "outline") loadOutlinePage();
+      if (view === "writer") loadWriterList();
+      if (view === "works") loadWorks();
+      if (view === "tasks") refreshTasks();
+      syncHeaderActionGroups();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((button) => {
+      button.onclick = () => switchView(button.dataset.view);
+    });
+
+    async function loadProjects(preferredId = "") {
+      const result = await get("/api/projects");
+      projects = result.projects || [];
+      const desired = preferredId || currentProjectId || result.current_id;
+      currentProjectId = projects.some((project) => project.id === desired)
+        ? desired
+        : (projects[0] ? projects[0].id : "");
+      renderProjectSelect();
+      updateProjectStatus();
+      return projects;
+    }
+
+    function renderProjectSelect() {
+      const select = $("project-select");
+      select.innerHTML = "";
+      if (!projects.length) {
+        const option = document.createElement("option");
+        option.textContent = "暂无项目";
+        option.value = "";
+        select.appendChild(option);
+        return;
+      }
+      projects.forEach((project) => {
+        const option = document.createElement("option");
+        option.value = project.id;
+        option.textContent = `《${project.title}》 · ${project.generated_chapter_count}/${project.planned_chapter_count || "待规划"} 章`;
+        option.selected = project.id === currentProjectId;
+        select.appendChild(option);
+      });
+    }
+
+    function currentProject() {
+      return projects.find((project) => project.id === currentProjectId) || null;
+    }
+
+    function updateProjectStatus() {
+      const project = currentProject();
+      const element = $("project-state");
+      if (!project) {
+        element.textContent = "还没有项目";
+        element.className = "project-state";
+        return;
+      }
+      element.textContent = project.has_outline
+        ? `已生成 ${project.generated_chapter_count} / 计划 ${project.planned_chapter_count} 章`
+        : (project.ready ? "构思要素已齐，可生成大纲" : "等待完善构思");
+      element.className = "project-state" + (project.ready ? " ready" : "");
+    }
+
+    async function setCurrentProject(projectId, sync = true) {
+      if (!projectId) return;
+      if (writerDirty && projectId !== currentProjectId && !confirm("当前章节有未保存修改，仍要切换项目吗？")) {
+        $("project-select").value = currentProjectId;
+        return;
+      }
+      currentProjectId = projectId;
+      writerDirty = false;
+      $("project-select").value = projectId;
+      if (sync) await post("/api/projects/select", { project_id: projectId });
+      updateProjectStatus();
+    }
+
+    async function createProject() {
+      try {
+        const result = await post("/api/projects", {});
+        await loadProjects(result.id);
+        await setCurrentProject(result.id, false);
+        await loadConcept();
+        switchView("concept");
+        toast("已创建新项目和独立构思会话");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    $("btn-new-project").onclick = createProject;
+    $("btn-writer-new-project").onclick = createProject;
+    $("project-select").onchange = async () => {
+      try {
+        await setCurrentProject($("project-select").value);
+        if (activeView === "concept") await loadConcept();
+        if (activeView === "outline") await loadOutlinePage();
+        if (activeView === "writer") {
+          if (writerDetail) await openWriter(currentProjectId);
+          else await loadWriterList();
+        }
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    /* ==================== 构思 ==================== */
+    async function loadConcept() {
+      if (!currentProjectId) return;
+      $("chat").innerHTML = '<div class="loading">正在恢复构思…</div>';
+      $("brief").innerHTML = '<div class="loading">正在整理关键信息…</div>';
+      try {
+        const state = await get(`/api/state?project_id=${encodeURIComponent(currentProjectId)}`);
+        projects = state.projects || projects;
+        renderProjectSelect();
+        updateProjectStatus();
+        currentBrief = state.brief || {};
+        currentOutline = await optionalGet(`/api/outline?project_id=${encodeURIComponent(currentProjectId)}`);
+        $("chat-project-title").textContent = `《${safe(state.project && state.project.title, "未命名项目")}》`;
+        renderChat(state.history || []);
+        renderBrief(currentBrief, state.ready);
+        const outlineChapters = currentOutline && Array.isArray(currentOutline.chapters)
+          ? currentOutline.chapters
+          : [];
+        $("btn-view-outline").disabled = !outlineChapters.length;
+        $("btn-view-outline").textContent = outlineChapters.length
+          ? `大纲 · ${outlineChapters.length}`
+          : "大纲";
+        if (
+          outlineChapterNum != null
+          && !outlineChapters.some((chapter) => Number(chapter.chapter_num) === Number(outlineChapterNum))
+        ) {
+          outlineChapterNum = null;
+        }
+        if (activeView === "outline") renderOutline(currentOutline);
+        $("chat-stats").textContent = state.stats || "准备开始构思";
+        $("chat-generating").classList.toggle("hidden", !state.generating);
+        $("btn-generate-outline").disabled = !state.ready || !!state.generating;
+        $("btn-generate-outline").title = state.ready ? "根据当前对话和企划要素生成大纲" : "请先补全题材和一句话梗概";
+      } catch (error) {
+        $("chat").innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+        $("brief").innerHTML = `<div class="empty">无法读取项目信息</div>`;
+      }
+    }
+
+    function renderChat(history) {
+      const chat = $("chat");
+      chat.innerHTML = "";
+      if (!history.length) {
+        addMessage("新建项目后，先告诉我你想写一个怎样的故事。题材、主角、书名、风格、人物关系和偏好都可以边聊边定。", "ai");
+        return;
+      }
+      history.forEach((message) => {
+        addMessage(message.content, message.role === "user" ? "user" : "ai");
+      });
+    }
+
+    function addMessage(text, kind = "ai") {
+      const element = document.createElement("div");
+      element.className = `message ${kind}`;
+      element.textContent = text;
+      $("chat").appendChild(element);
+      $("chat").scrollTop = $("chat").scrollHeight;
+    }
+
+    function listHtml(items, formatter, emptyText) {
+      if (!items || !items.length) return `<div class="brief-value brief-empty">${esc(emptyText)}</div>`;
+      return `<div class="brief-list">${items.map((item) =>
+        `<div class="brief-item">${formatter(item)}</div>`
+      ).join("")}</div>`;
+    }
+
+    function renderBrief(brief, ready) {
+      brief = brief || {};
+      const characters = listHtml(brief.characters, (item) =>
+        `<strong>${esc(safe(item.name, "未命名角色"))}</strong>（${esc(safe(item.role, "角色"))}）<br>${esc(safe(item.description, ""))}`,
+        "尚未确定"
+      );
+      const volumes = listHtml(brief.volumes, (item) =>
+        `<strong>${esc(safe(item.name, "未命名分卷"))}</strong> ${item.chapters ? `第 ${esc(item.chapters)} 章` : ""}<br>${esc(safe(item.summary, ""))}`,
+        "尚未规划"
+      );
+      const rules = listHtml(brief.rules, (item) => esc(item), "暂无明确写作规则");
+      const notes = listHtml(brief.notes, (item) => esc(item), "暂无其他重要事项");
+      $("brief").innerHTML = `
+        ${briefField("书名", brief.title)}
+        ${briefField("题材", brief.genre)}
+        ${briefField("一句话简介", brief.synopsis)}
+        ${briefField("写作风格", brief.style)}
+        ${briefField("目标读者", brief.audience)}
+        ${briefField("计划章节数", brief.chapter_count)}
+        <div class="brief-group"><div class="brief-label">主要人物</div>${characters}</div>
+        <div class="brief-group"><div class="brief-label">分卷规划</div>${volumes}</div>
+        <div class="brief-group"><div class="brief-label">写作要求</div>${rules}</div>
+        ${briefField("世界观", brief.world)}
+        ${briefField("结局倾向", brief.ending)}
+        <div class="brief-group"><div class="brief-label">其他重要事项</div>${notes}</div>
+      `;
+      const readyBadge = $("brief-ready");
+      readyBadge.textContent = ready ? "要素已齐" : "待完善";
+      readyBadge.className = "status-pill" + (ready ? " generated" : "");
+    }
+
+    function briefField(label, value) {
+      return `<div class="brief-group"><div class="brief-label">${esc(label)}</div><div class="brief-value ${String(value || "").trim() ? "" : "brief-empty"}">${esc(safe(value))}</div></div>`;
+    }
+
+    async function sendChat() {
+      const input = $("chat-input");
+      const message = input.value.trim();
+      if (!message || !currentProjectId) return;
+      input.value = "";
+      addMessage(message, "user");
+      $("btn-send").disabled = true;
+      try {
+        const result = await post("/api/chat", { message, project_id: currentProjectId });
+        if (result.reply) addMessage(result.reply, "ai");
+        if (result.action === "reset") {
+          $("chat").innerHTML = "";
+          if (result.reply) addMessage(result.reply, "ai");
+        }
+        await loadProjects(currentProjectId);
+        await loadConcept();
+        if (result.action === "start") {
+          await startOutlineGeneration();
+        }
+      } catch (error) {
+        addMessage(`请求失败：${error.message}`, "system");
+      } finally {
+        $("btn-send").disabled = false;
+        $("chat-input").focus();
+      }
+    }
+
+    $("btn-send").onclick = sendChat;
+    $("chat-input").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) sendChat();
+    });
+
+    $("btn-reset-chat").onclick = async () => {
+      if (!confirm("清空当前项目的聊天和企划信息吗？\n已生成的大纲、章节和修改记录会保留。")) return;
+      try {
+        await post("/api/reset", { project_id: currentProjectId });
+        await loadProjects(currentProjectId);
+        await loadConcept();
+        toast("构思已清空，大纲和章节保持不变");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    async function startOutlineGeneration() {
+      try {
+        const result = await post("/api/outline/start", { project_id: currentProjectId });
+        if (result.error) throw new Error(result.error);
+        toast("大纲生成任务已提交");
+        switchView("tasks");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    $("btn-generate-outline").onclick = startOutlineGeneration;
+
+    async function loadOutlinePage() {
+      if (!currentProjectId) return;
+      currentOutline = await optionalGet(
+        `/api/outline?project_id=${encodeURIComponent(currentProjectId)}`
+      );
+      renderOutline(currentOutline);
+    }
+
+    function renderOutline(outline) {
+      const chapters = outline && Array.isArray(outline.chapters) ? outline.chapters : [];
+      const list = $("outline-chapter-list");
+      const detail = $("outline-detail-content");
+      $("outline-count").textContent = chapters.length ? `${chapters.length} 章` : "尚无大纲";
+      $("btn-all-outline-history").disabled = !chapters.length;
+      if (!chapters.length) {
+        outlineChapterNum = null;
+        $("outline-detail-heading").textContent = "大纲详情";
+        $("btn-edit-outline-chapter").disabled = true;
+        $("btn-current-outline-history").disabled = true;
+        list.innerHTML = '<div class="empty"><div><strong>还没有大纲</strong><br>先返回构思并生成大纲。</div></div>';
+        detail.innerHTML = '<div class="empty"><div><strong>暂无内容</strong><br>大纲生成后可以在这里按章节查看和修改。</div></div>';
+        return;
+      }
+      if (
+        outlineChapterNum == null
+        || !chapters.some((chapter) => Number(chapter.chapter_num) === Number(outlineChapterNum))
+      ) {
+        outlineChapterNum = Number(chapters[0].chapter_num);
+      }
+      list.innerHTML = chapters.map((chapter) => {
+        const num = Number(chapter.chapter_num || 0);
+        return `
+          <button class="outline-chapter-item ${num === Number(outlineChapterNum) ? "active" : ""}" onclick="selectOutlineChapter(${num})">
+            <span class="chapter-index">${num}</span>
+            <span class="title">${esc(safe(chapter.title, "未命名"))}</span>
+          </button>`;
+      }).join("");
+      renderOutlineDetail();
+    }
+
+    function selectOutlineChapter(num) {
+      outlineChapterNum = Number(num);
+      renderOutline(currentOutline);
+      const active = $("outline-chapter-list").querySelector(".active");
+      if (active) active.scrollIntoView({ block: "nearest" });
+    }
+
+    function renderOutlineDetail() {
+      const chapter = findOutlineChapter(outlineChapterNum);
+      const detail = $("outline-detail-content");
+      const editButton = $("btn-edit-outline-chapter");
+      const historyButton = $("btn-current-outline-history");
+      if (!chapter) {
+        $("outline-detail-heading").textContent = "大纲详情";
+        editButton.disabled = true;
+        historyButton.disabled = true;
+        detail.innerHTML = '<div class="empty">请选择左侧章节。</div>';
+        return;
+      }
+      editButton.disabled = false;
+      historyButton.disabled = false;
+      $("outline-detail-heading").textContent = `第 ${chapter.chapter_num} 章`;
+      const events = Array.isArray(chapter.key_events) ? chapter.key_events : [];
+      detail.innerHTML = `
+        <div class="micro-label">CHAPTER OUTLINE</div>
+        <h2 class="outline-detail-title">${esc(safe(chapter.title, "未命名"))}</h2>
+        <div class="outline-summary">${esc(safe(chapter.summary, "暂无章节摘要"))}</div>
+        ${events.length ? `<div class="outline-events"><strong>关键事件</strong><br>${events.map((event) => `· ${esc(event)}`).join("<br>")}</div>` : ""}
+        <div class="outline-meta">
+          ${chapter.emotion ? `情感基调：${esc(chapter.emotion)}<br>` : ""}
+          ${chapter.suggested_words ? `建议字数：${esc(chapter.suggested_words)} 字` : ""}
+        </div>`;
+      detail.scrollTop = 0;
+    }
+
+    function findOutlineChapter(num) {
+      const chapters = currentOutline && currentOutline.chapters ? currentOutline.chapters : [];
+      return chapters.find((chapter) => Number(chapter.chapter_num) === Number(num)) || null;
+    }
+
+    function openOutlineEditor(num) {
+      const chapter = findOutlineChapter(num);
+      if (!chapter) return toast("找不到该章节大纲", true);
+      const events = Array.isArray(chapter.key_events) ? chapter.key_events.join("\n") : "";
+      openModal(`修改第 ${num} 章大纲`, `
+        <div class="form-grid">
+          <div class="form-field"><label>章节标题</label><input id="outline-edit-title" value="${esc(chapter.title || "")}"></div>
+          <div class="form-field"><label>章节摘要</label><textarea id="outline-edit-summary" rows="8">${esc(chapter.summary || "")}</textarea></div>
+          <div class="form-field"><label>情感基调</label><input id="outline-edit-emotion" value="${esc(chapter.emotion || "")}"></div>
+          <div class="form-field"><label>关键事件（每行一条）</label><textarea id="outline-edit-events" rows="4">${esc(events)}</textarea></div>
+          <div class="form-field"><label>建议字数</label><input id="outline-edit-words" type="number" min="2000" max="3000" value="${esc(chapter.suggested_words || 2500)}"></div>
+        </div>
+      `, `<button class="secondary" onclick="closeModal()">取消</button><button class="primary" onclick="saveOutlineEditor(${num})">保存修改</button>`);
+    }
+
+    async function saveOutlineEditor(num) {
+      const chapter = {
+        title: $("outline-edit-title").value.trim(),
+        summary: $("outline-edit-summary").value.trim(),
+        emotion: $("outline-edit-emotion").value.trim(),
+        key_events: $("outline-edit-events").value.split("\n").map((item) => item.trim()).filter(Boolean),
+        suggested_words: Number($("outline-edit-words").value || 2500)
+      };
+      try {
+        await post("/api/outline/save", { project_id: currentProjectId, chapter_num: num, chapter });
+        closeModal();
+        await loadProjects(currentProjectId);
+        if (activeView === "outline") await loadOutlinePage();
+        else await loadConcept();
+        toast(`第 ${num} 章大纲已保存，并生成修改记录`);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function outlinePreview(chapter) {
+      if (!chapter || !Object.keys(chapter).length) return "（原大纲中没有这一章）";
+      const events = Array.isArray(chapter.key_events) && chapter.key_events.length
+        ? `\n关键事件：${chapter.key_events.join("；")}`
+        : "";
+      return `第${chapter.chapter_num || "?"}章  ${chapter.title || "未命名"}\n` +
+        `摘要：${chapter.summary || ""}\n` +
+        `情感基调：${chapter.emotion || ""}\n` +
+        `建议字数：${chapter.suggested_words || ""}${events}`;
+    }
+
+    async function openOutlineHistory(filterNum = null) {
+      try {
+        const result = await get(`/api/outline/history?project_id=${encodeURIComponent(currentProjectId)}`);
+        let records = result.records || [];
+        if (filterNum != null) records = records.filter((record) => Number(record.chapter_num) === Number(filterNum));
+        const title = filterNum == null ? "大纲修改记录" : `第 ${filterNum} 章大纲修改记录`;
+        const body = records.length ? `<div class="history-list">${records.map((record) => `
+          <article class="history-record">
+            <div class="history-record-head">
+              <strong>第 ${esc(record.chapter_num)} 章</strong>
+              <span>${esc(record.created_at)}</span>
+              <span class="tag muted">${record.action === "generate" ? "重新生成" : (record.action === "revert" ? "回退" : "手动修改")}</span>
+              <div class="spacer"></div>
+              <button class="secondary small" onclick="revertOutlineRecord('${esc(record.id)}')">一键回退</button>
+            </div>
+            <div class="history-record-body">
+              <div class="change-label">修改前（完整章节大纲）</div>
+              <pre>${esc(outlinePreview(record.before))}</pre>
+              <div class="change-label" style="margin-top:9px">修改后（完整章节大纲）</div>
+              <pre>${esc(outlinePreview(record.after))}</pre>
+            </div>
+          </article>`).join("")}</div>` : `<div class="history-empty">还没有记录。手动保存或回退后，记录会按最新时间排在最上方。</div>`;
+        openModal(title, body, `<button class="secondary" onclick="closeModal()">关闭</button>`, false);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    async function revertOutlineRecord(recordId) {
+      if (!confirm("将该章节大纲恢复到这条修改记录之前的状态吗？\n回退操作本身也会新增一条记录。")) return;
+      try {
+        await post("/api/outline/revert", { project_id: currentProjectId, record_id: recordId });
+        closeModal();
+        await loadProjects(currentProjectId);
+        if (activeView === "outline") await loadOutlinePage();
+        else await loadConcept();
+        toast("大纲已回退");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    $("btn-view-outline").onclick = () => switchView("outline");
+    $("btn-outline-back-concept").onclick = () => switchView("concept");
+    $("btn-all-outline-history").onclick = () => openOutlineHistory();
+    $("btn-edit-outline-chapter").onclick = () => {
+      if (outlineChapterNum != null) openOutlineEditor(outlineChapterNum);
+    };
+    $("btn-current-outline-history").onclick = () => {
+      if (outlineChapterNum != null) openOutlineHistory(outlineChapterNum);
+    };
+
+    /* ==================== 章节创作 ==================== */
+    function cardPageMetrics(container) {
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(320, rect.width || window.innerWidth - 40);
+      const height = Math.max(150, rect.height || window.innerHeight * 0.5);
+      const cols = width >= 1180 ? 4 : (width >= 850 ? 3 : (width >= 540 ? 2 : 1));
+      const minRowHeight = width < 700 ? 178 : 205;
+      const rows = Math.max(1, Math.min(4, Math.floor(height / minRowHeight)));
+      return { cols, rows, size: cols * rows };
+    }
+
+    function renderPager(container, page, totalPages, onPageFunction) {
+      if (!totalPages) {
+        container.innerHTML = "";
+        return;
+      }
+      const start = Math.max(1, page - 2);
+      const end = Math.min(totalPages, start + 4);
+      const numbers = [];
+      for (let index = start; index <= end; index += 1) {
+        numbers.push(`<button class="page-btn ${index === page ? "active" : ""}" onclick="${onPageFunction}(${index})">${index}</button>`);
+      }
+      container.innerHTML = `
+        <button class="page-btn" onclick="${onPageFunction}(${page - 1})" ${page <= 1 ? "disabled" : ""}>上一页</button>
+        ${numbers.join("")}
+        <span class="page-summary">第 ${page} / ${totalPages} 页</span>
+        <button class="page-btn" onclick="${onPageFunction}(${page + 1})" ${page >= totalPages ? "disabled" : ""}>下一页</button>`;
+    }
+
+    function setWriterPage(page) {
+      writerPage = Math.max(1, Number(page) || 1);
+      renderWriterCards();
+    }
+
+    function setWorksPage(page) {
+      worksPage = Math.max(1, Number(page) || 1);
+      renderWorkCards();
+    }
+
+    function renderProjectCards(container, list, mode) {
+      if (!list.length) {
+        container.innerHTML = '<div class="empty"><div><strong>没有匹配的项目</strong><br>新建项目或调整搜索关键词。</div></div>';
+        return;
+      }
+      container.innerHTML = list.map((project) => `
+        <article class="project-card ${project.id === currentProjectId ? "current" : ""}" onclick="${mode === "writer" ? `openWriter('${esc(project.id)}')` : `openReader('${esc(project.id)}')`}">
+          <h3>《${esc(project.title)}》</h3>
+          <div class="card-synopsis">${esc(safe(project.synopsis, "尚未确定一句话简介"))}</div>
+          <div class="card-tags">
+            ${project.genre ? `<span class="tag">${esc(project.genre)}</span>` : ""}
+            <span class="tag warm">已生成 ${project.generated_chapter_count} / 计划 ${project.planned_chapter_count || 0} 章</span>
+            ${project.has_outline ? '<span class="tag muted">有大纲</span>' : '<span class="tag muted">待生成大纲</span>'}
+          </div>
+          <div class="card-footer">
+            <span>更新：${esc(fmtTime(project.updated_ts))}</span>
+            <span class="open-hint">${mode === "writer" ? "进入创作 →" : "开始阅读 →"}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    async function loadWriterList() {
+      try {
+        await loadProjects(currentProjectId);
+        renderWriterCards();
+      } catch (error) {
+        $("writer-cards").innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+      }
+    }
+
+    function renderWriterCards() {
+      const query = $("writer-search").value.trim().toLowerCase();
+      const list = projects.filter((project) => project.title.toLowerCase().includes(query));
+      const metrics = cardPageMetrics($("writer-cards"));
+      writerPageSize = metrics.size;
+      const totalPages = Math.max(1, Math.ceil(list.length / writerPageSize));
+      writerPage = Math.min(writerPage, totalPages);
+      const start = (writerPage - 1) * writerPageSize;
+      const pageItems = list.slice(start, start + writerPageSize);
+      $("writer-card-count").textContent = `${list.length} 个项目，第 ${writerPage} / ${totalPages} 页`;
+      $("writer-cards").style.gridTemplateColumns = `repeat(${metrics.cols}, minmax(0, 1fr))`;
+      $("writer-cards").style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(pageItems.length / metrics.cols))}, minmax(0, 1fr))`;
+      renderProjectCards($("writer-cards"), pageItems, "writer");
+      renderPager($("writer-pagination"), writerPage, totalPages, "setWriterPage");
+    }
+
+    $("writer-search").addEventListener("input", () => {
+      writerPage = 1;
+      renderWriterCards();
+    });
+
+    async function openWriter(projectId) {
+      if (writerDirty && !confirm("当前章节有未保存修改，仍要打开其他项目吗？")) return;
+      try {
+        await setCurrentProject(projectId);
+        const detail = await get(`/api/project?project_id=${encodeURIComponent(projectId)}`);
+        writerDetail = detail;
+        writerDirty = false;
+        writerChapterNum = null;
+        $("writer-list").classList.add("hidden");
+        $("writer-workspace").classList.remove("hidden");
+        syncHeaderActionGroups();
+        const project = detail.project || {};
+        $("writer-book-title").textContent = `《${safe(project.title, "未命名项目")}》`;
+        $("writer-book-summary").textContent = safe(project.synopsis, "尚未确定简介");
+        renderChapterSidebar();
+        const chapters = detail.chapters || [];
+        $("writer-chapter-count").textContent = `${chapters.length} 章`;
+        if (chapters.length) {
+          const firstGenerated = chapters.find((chapter) => chapter.generated);
+          await selectChapter((firstGenerated || chapters[0]).num, true);
+          $("range-start").max = chapters.length;
+          $("range-end").max = chapters.length;
+          $("range-start").value = (firstGenerated || chapters[0]).num;
+          $("range-end").value = (firstGenerated || chapters[0]).num;
+          updateRangeLabel();
+        } else {
+          clearEditor();
+          $("writer-chapter-list").innerHTML = '<div class="empty"><div><strong>还没有章节</strong><br>请先在构思页生成大纲。</div></div>';
+        }
+        $("btn-generate-range").disabled = !chapters.length;
+      } catch (error) {
+        toast(error.message, true);
+        $("writer-list").classList.remove("hidden");
+        $("writer-workspace").classList.add("hidden");
+      }
+    }
+
+    function renderChapterSidebar() {
+      const chapters = writerDetail ? (writerDetail.chapters || []) : [];
+      $("writer-chapter-list").innerHTML = chapters.map((chapter) => `
+        <button class="chapter-item ${Number(chapter.num) === Number(writerChapterNum) ? "active" : ""}" onclick="selectChapter(${chapter.num})">
+          <span class="chapter-index">${chapter.num}</span>
+          <span class="chapter-item-title">
+            <div>${esc(safe(chapter.title, "未命名"))}</div>
+            <div class="chapter-item-sub">${chapter.generated ? `${chapter.word_count} 字` : "尚未生成"}</div>
+          </span>
+          <span class="dot ${chapter.generated ? "generated" : ""}"></span>
+        </button>
+      `).join("");
+    }
+
+    function syncEditorWords() {
+      $("chapter-word-count").textContent = `${countChars($("chapter-editor").value)} 字`;
+    }
+
+    $("chapter-editor").addEventListener("input", () => {
+      if (writerChapterNum == null) return;
+      writerDirty = true;
+      $("editor-save-state").textContent = "有未保存修改";
+      syncEditorWords();
+    });
+
+    async function selectChapter(num, force = false) {
+      if (!force && writerDirty && !confirm("当前章节有未保存修改，仍要切换吗？")) return;
+      try {
+        const chapter = await get(`/api/chapter?project_id=${encodeURIComponent(currentProjectId)}&num=${num}`);
+        writerChapterNum = Number(num);
+        writerChapterGenerated = !!chapter.generated;
+        writerDirty = false;
+        $("chapter-editor").value = chapter.content || "";
+        $("chapter-editor").placeholder = chapter.generated ? "" : "这一章还没有正文。可以在右侧选择范围并生成，也可以直接开始写作。";
+        $("editor-chapter-title").textContent = `第 ${num} 章 · ${safe(chapter.title, "未命名")}`;
+        $("editor-generated-state").textContent = chapter.generated ? "已生成" : "未生成";
+        $("editor-generated-state").className = "status-pill" + (chapter.generated ? " generated" : "");
+        $("editor-save-state").textContent = "";
+        $("btn-chapter-history").disabled = false;
+        $("btn-save-chapter").disabled = false;
+        renderChapterSidebar();
+        syncEditorWords();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function clearEditor() {
+      writerChapterNum = null;
+      writerChapterGenerated = false;
+      $("chapter-editor").value = "";
+      $("editor-chapter-title").textContent = "选择章节";
+      $("editor-generated-state").textContent = "未生成";
+      $("editor-generated-state").className = "status-pill";
+      $("editor-save-state").textContent = "";
+      $("btn-chapter-history").disabled = true;
+      $("btn-save-chapter").disabled = true;
+      syncEditorWords();
+    }
+
+    $("btn-save-chapter").onclick = async () => {
+      if (writerChapterNum == null) return;
+      try {
+        const result = await post("/api/chapter/save", {
+          project_id: currentProjectId,
+          num: writerChapterNum,
+          content: $("chapter-editor").value
+        });
+        writerDirty = false;
+        writerChapterGenerated = true;
+        $("editor-generated-state").textContent = "已生成";
+        $("editor-generated-state").className = "status-pill generated";
+        $("editor-save-state").textContent = "";
+        syncEditorWords();
+        await refreshWriterDetail(false);
+        await loadProjects(currentProjectId);
+        toast(result.changed ? "正文已保存并记录本次修改" : "正文没有变化");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    $("btn-refresh-chapter").onclick = async () => {
+      if (writerChapterNum == null) return;
+      if (writerDirty && !confirm("重新载入会丢失未保存修改，继续吗？")) return;
+      await selectChapter(writerChapterNum, true);
+      toast("章节正文已重新载入");
+    };
+
+    $("btn-chapter-history").onclick = async () => {
+      if (writerChapterNum == null) return;
+      try {
+        const result = await get(`/api/chapter/history?project_id=${encodeURIComponent(currentProjectId)}&num=${writerChapterNum}`);
+        renderChapterHistory(result.records || [], writerChapterNum);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    function renderChapterHistory(records, num) {
+      const body = records.length ? `<div class="history-list">${records.map((record) => `
+        <article class="history-record">
+          <div class="history-record-head">
+            <strong>第 ${esc(record.chapter_num)} 章</strong>
+            <span>${esc(record.created_at)}</span>
+            <span class="tag muted">${record.action === "generate" ? "重新生成" : (record.action === "chapter_revert" ? "回退" : "手动修改")}</span>
+            <div class="spacer"></div>
+            <button class="secondary small" onclick="revertChapterRecord('${esc(record.id)}')">一键回退</button>
+          </div>
+          <div class="history-record-body">
+            ${(record.changes || []).length ? record.changes.map((change) => `
+              <div class="change-block">
+                <div class="change-label">修改前原句</div>
+                <div class="change-before">${esc(change.before || "（无）")}</div>
+                <div class="change-label" style="margin-top:5px">修改后内容</div>
+                <div class="change-after">${esc(change.after || "（无）")}</div>
+              </div>`).join("") : '<div class="history-empty">该记录没有可展示的句子差异</div>'}
+          </div>
+        </article>`).join("")}</div>` : `<div class="history-empty">第 ${num} 章还没有修改记录。</div>`;
+      openModal(`第 ${num} 章修改记录`, body, `<button class="secondary" onclick="closeModal()">关闭</button>`, false);
+    }
+
+    async function revertChapterRecord(recordId) {
+      if (!confirm("回退这条正文修改吗？回退操作也会写入新的修改记录。")) return;
+      try {
+        const result = await post("/api/chapter/revert", { project_id: currentProjectId, record_id: recordId });
+        closeModal();
+        if (writerChapterNum != null) {
+          $("chapter-editor").value = result.content || "";
+          writerDirty = false;
+          $("editor-save-state").textContent = "";
+          syncEditorWords();
+        }
+        await refreshWriterDetail(false);
+        await loadProjects(currentProjectId);
+        toast(result.message || "章节已回退");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function updateRangeLabel() {
+      const start = Number($("range-start").value || 0);
+      const end = Number($("range-end").value || 0);
+      const label = $("range-label");
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < 1 || start > end) {
+        label.textContent = "请输入有效范围：起始章不大于结束章";
+        label.style.color = "var(--danger)";
+        $("btn-generate-range").disabled = true;
+        return false;
+      }
+      label.textContent = `第 ${start} 到 ${end} 章，共 ${end - start + 1} 章`;
+      label.style.color = "";
+      $("btn-generate-range").disabled = !writerDetail || !(writerDetail.chapters || []).length;
+      return true;
+    }
+
+    $("range-start").addEventListener("input", updateRangeLabel);
+    $("range-end").addEventListener("input", updateRangeLabel);
+
+    $("btn-generate-range").onclick = async () => {
+      if (!updateRangeLabel()) return;
+      const start = Number($("range-start").value);
+      const end = Number($("range-end").value);
+      const chapters = writerDetail ? (writerDetail.chapters || []) : [];
+      const known = new Set(chapters.filter((chapter) => chapter.generated).map((chapter) => Number(chapter.num)));
+      let overwrite = $("range-overwrite").checked;
+      if (!overwrite && Array.from({ length: end - start + 1 }, (_, index) => start + index).some((num) => known.has(num))) {
+        if (!confirm("所选范围中有已经生成正文的章节。继续生成会覆盖原文，是否继续？")) return;
+        overwrite = true;
+      }
+      try {
+        const result = await post("/api/generate", {
+          project_id: currentProjectId,
+          start,
+          end,
+          overwrite
+        });
+        toast(`已提交：${result.label}`);
+        switchView("tasks");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    async function refreshWriterDetail(keepChapter = true) {
+      if (!currentProjectId || $("writer-workspace").classList.contains("hidden")) return;
+      const previous = writerChapterNum;
+      writerDetail = await get(`/api/project?project_id=${encodeURIComponent(currentProjectId)}`);
+      renderChapterSidebar();
+      if (keepChapter && previous != null) {
+        const exists = (writerDetail.chapters || []).some((chapter) => Number(chapter.num) === Number(previous));
+        if (exists) await selectChapter(previous, true);
+      }
+    }
+
+    $("btn-refresh-writer").onclick = async () => {
+      try {
+        await loadProjects(currentProjectId);
+        await refreshWriterDetail(true);
+        toast("创作状态已刷新");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    };
+
+    $("btn-writer-back").onclick = async () => {
+      if (writerDirty && !confirm("当前章节有未保存修改，仍要返回项目列表吗？")) return;
+      writerDirty = false;
+      writerDetail = null;
+      $("writer-workspace").classList.add("hidden");
+      $("writer-list").classList.remove("hidden");
+      syncHeaderActionGroups();
+      await loadWriterList();
+    };
+
+    /* ==================== 作品库 ==================== */
+    async function loadWorks() {
+      try {
+        const result = await get("/api/works");
+        worksCache = result.works || [];
+        renderWorkCards();
+      } catch (error) {
+        $("work-cards").innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+      }
+    }
+
+    function renderWorkCards() {
+      const query = $("work-search").value.trim().toLowerCase();
+      const list = worksCache.filter((work) => work.title.toLowerCase().includes(query));
+      const metrics = cardPageMetrics($("work-cards"));
+      worksPageSize = metrics.size;
+      const totalPages = Math.max(1, Math.ceil(list.length / worksPageSize));
+      worksPage = Math.min(worksPage, totalPages);
+      const start = (worksPage - 1) * worksPageSize;
+      const pageItems = list.slice(start, start + worksPageSize);
+      $("work-card-count").textContent = `${list.length} 部作品，第 ${worksPage} / ${totalPages} 页`;
+      $("work-cards").style.gridTemplateColumns = `repeat(${metrics.cols}, minmax(0, 1fr))`;
+      $("work-cards").style.gridTemplateRows = `repeat(${Math.max(1, Math.ceil(pageItems.length / metrics.cols))}, minmax(0, 1fr))`;
+      renderProjectCards($("work-cards"), pageItems, "works");
+      renderPager($("work-pagination"), worksPage, totalPages, "setWorksPage");
+    }
+
+    $("work-search").addEventListener("input", () => {
+      worksPage = 1;
+      renderWorkCards();
+    });
+
+    async function openReader(projectId) {
+      try {
+        const detail = await get(`/api/work?project_id=${encodeURIComponent(projectId)}`);
+        readingProjectId = projectId;
+        readingDetail = detail;
+        readingChapterNum = null;
+        $("works-list").classList.add("hidden");
+        $("reader").classList.remove("hidden");
+        syncHeaderActionGroups();
+        renderReaderBookList();
+        renderReaderBookSelect();
+        const generated = (detail.chapters || []).filter((chapter) => chapter.generated);
+        renderReaderChapterSelect(generated);
+        $("reader-title").textContent = `《${safe(detail.project.title, "未命名作品")}》`;
+        if (generated.length) {
+          await openReadingChapter(generated[0].num);
+        } else {
+          readingChapterNum = null;
+          $("reader-content").textContent = "当前作品没有可阅读的章节。已完成作品可能只保留了整本文件，可从上方导出整本。";
+          $("reader-progress").textContent = "";
+          updateReaderButtons([], null);
+        }
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function renderReaderBookList() {
+      $("reader-side-title").textContent = `作品列表 · ${worksCache.length}`;
+      $("reader-book-list").innerHTML = worksCache.map((work) => `
+        <button class="reader-book ${work.id === readingProjectId ? "active" : ""}" onclick="openReader('${esc(work.id)}')">
+          <strong>《${esc(work.title)}》</strong>
+          <span>${work.generated_chapter_count} 章 · ${esc(fmtTime(work.updated_ts))}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderReaderBookSelect() {
+      $("reader-book-select").innerHTML = worksCache.map((work) =>
+        `<option value="${esc(work.id)}" ${work.id === readingProjectId ? "selected" : ""}>《${esc(work.title)}》</option>`
+      ).join("");
+    }
+
+    function generatedReaderChapters() {
+      return readingDetail ? (readingDetail.chapters || []).filter((chapter) => chapter.generated) : [];
+    }
+
+    function renderReaderChapterSelect(chapters) {
+      $("reader-chapter-select").innerHTML = chapters.map((chapter) =>
+        `<option value="${chapter.num}" ${Number(chapter.num) === Number(readingChapterNum) ? "selected" : ""}>第 ${chapter.num} 章 · ${esc(chapter.title)}</option>`
+      ).join("");
+      $("reader-chapter-select").disabled = !chapters.length;
+    }
+
+    async function openReadingChapter(num) {
+      const chapters = generatedReaderChapters();
+      const target = chapters.find((chapter) => Number(chapter.num) === Number(num));
+      if (!target) return;
+      try {
+        const content = await get(`/api/chapter?project_id=${encodeURIComponent(readingProjectId)}&num=${num}`);
+        readingChapterNum = Number(num);
+        $("reader-title").textContent = `第 ${num} 章 · ${safe(content.title, "未命名")}`;
+        $("reader-content").textContent = content.content || "本章暂无正文。";
+        $("reader-chapter-select").value = String(num);
+        const index = chapters.findIndex((chapter) => Number(chapter.num) === Number(num));
+        $("reader-progress").textContent = `第 ${index + 1} / ${chapters.length} 章 · ${content.word_count || 0} 字`;
+        updateReaderButtons(chapters, num);
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    function updateReaderButtons(chapters, num) {
+      const index = chapters.findIndex((chapter) => Number(chapter.num) === Number(num));
+      $("btn-prev-chapter").disabled = index <= 0;
+      $("btn-next-chapter").disabled = index < 0 || index >= chapters.length - 1;
+      $("btn-export-chapter").disabled = index < 0;
+      $("btn-export-book").disabled = !(readingDetail && (readingDetail.chapters || []).some((chapter) => chapter.generated));
+    }
+
+    $("reader-chapter-select").onchange = () => openReadingChapter($("reader-chapter-select").value);
+    $("reader-book-select").onchange = () => openReader($("reader-book-select").value);
+    $("btn-prev-chapter").onclick = () => {
+      const chapters = generatedReaderChapters();
+      const index = chapters.findIndex((chapter) => Number(chapter.num) === Number(readingChapterNum));
+      if (index > 0) openReadingChapter(chapters[index - 1].num);
+    };
+    $("btn-next-chapter").onclick = () => {
+      const chapters = generatedReaderChapters();
+      const index = chapters.findIndex((chapter) => Number(chapter.num) === Number(readingChapterNum));
+      if (index >= 0 && index < chapters.length - 1) openReadingChapter(chapters[index + 1].num);
+    };
+    $("btn-reader-back").onclick = () => {
+      $("reader").classList.add("hidden");
+      $("works-list").classList.remove("hidden");
+      readingProjectId = "";
+      readingDetail = null;
+      syncHeaderActionGroups();
+      loadWorks();
+    };
+
+    function exportReader(scope) {
+      if (!readingProjectId) return;
+      const format = $("reader-format").value;
+      let url = `/api/export?project_id=${encodeURIComponent(readingProjectId)}&scope=${scope}&format=${encodeURIComponent(format)}`;
+      if (scope === "chapter") {
+        if (readingChapterNum == null) return toast("请先选择章节", true);
+        url += `&num=${encodeURIComponent(readingChapterNum)}`;
+      }
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      toast(`正在导出${scope === "chapter" ? "当前章节" : "整本作品"}`);
+    }
+
+    $("btn-export-chapter").onclick = () => exportReader("chapter");
+    $("btn-export-book").onclick = () => exportReader("book");
+
+    /* ==================== 任务中心 ==================== */
+    const TASK_STATUS = { running: "进行中", done: "已完成", error: "失败", stopped: "已停止" };
+
+    async function refreshTasks(silent = false) {
+      try {
+        const result = await get("/api/tasks");
+        const tasks = result.tasks || [];
+        const active = tasks.filter((task) => task.status === "running");
+        await Promise.all(tasks.map(async (task) => {
+          try {
+            const progress = await get(`/api/tasks/progress?id=${encodeURIComponent(task.id)}&since=0`);
+            taskLogCache[task.id] = progress.lines || [];
+          } catch (error) {
+            if (!taskLogCache[task.id]) taskLogCache[task.id] = [];
+          }
+        }));
+        let finished = false;
+        tasks.forEach((task) => {
+          if (taskStatusSnapshot[task.id] === "running" && task.status !== "running") finished = true;
+          taskStatusSnapshot[task.id] = task.status;
+        });
+        renderTasks(tasks);
+        if (finished) {
+          await loadProjects(currentProjectId);
+          if (activeView === "concept") await loadConcept();
+          if (activeView === "outline") await loadOutlinePage();
+          if (activeView === "writer" && writerDetail) await refreshWriterDetail(true);
+          if (activeView === "works") await loadWorks();
+        }
+        return active.length;
+      } catch (error) {
+        if (!silent) {
+          $("task-list").innerHTML = `<div class="empty">${esc(error.message)}</div>`;
+        }
+        return 0;
+      }
+    }
+
+    function renderTasks(tasks) {
+      tasksCache = tasks || [];
+      const list = $("task-list");
+      $("task-count").textContent = `${tasksCache.length} 个`;
+      if (!tasksCache.length) {
+        selectedTaskId = "";
+        list.innerHTML = '<div class="empty"><div><strong>暂无任务</strong><br>生成大纲或章节后，任务会显示在这里。</div></div>';
+        $("task-detail-title").textContent = "选择任务";
+        $("task-detail-meta").textContent = "";
+        $("task-detail-actions").innerHTML = "";
+        $("task-log").textContent = "暂无任务日志。";
+        return;
+      }
+      if (!tasksCache.some((task) => task.id === selectedTaskId)) {
+        selectedTaskId = tasksCache[0].id;
+      }
+      list.innerHTML = tasksCache.map((task) => `
+        <button class="task-list-item ${task.id === selectedTaskId ? "active" : ""}" onclick="selectTask('${esc(task.id)}')">
+          <strong>${esc(task.kind_label)} · 《${esc(task.title)}》</strong>
+          <span>${esc(TASK_STATUS[task.status] || task.status)} · ${esc(task.created_at)}</span>
+        </button>`).join("");
+      renderTaskDetail();
+    }
+
+    function selectTask(taskId) {
+      selectedTaskId = taskId;
+      renderTasks(tasksCache);
+    }
+
+    function renderTaskDetail() {
+      const task = tasksCache.find((item) => item.id === selectedTaskId);
+      if (!task) return;
+      const logs = taskLogCache[task.id] || [];
+      $("task-detail-title").textContent = `${task.kind_label} · 《${task.title}》`;
+      $("task-detail-meta").innerHTML =
+        `<span class="task-status ${esc(task.status)}">${esc(TASK_STATUS[task.status] || task.status)}</span>` +
+        `　${esc(task.created_at)}　任务编号 ${esc(task.id)}` +
+        `${task.error ? `<br>${esc(task.error)}` : ""}` +
+        `${task.result && task.result.text ? `<br>${esc(task.result.text)}` : ""}`;
+      $("task-detail-actions").innerHTML = task.status === "running"
+        ? `<button class="danger" onclick="stopTask('${esc(task.id)}')">停止任务</button>`
+        : `<button class="secondary" onclick="restartTask('${esc(task.id)}')">重新生成</button>`;
+      $("task-log").textContent = logs.length ? logs.join("\n") : "等待任务输出…";
+      $("task-log").scrollTop = $("task-log").scrollHeight;
+    }
+
+    async function stopTask(taskId) {
+      try {
+        await post("/api/tasks/stop", { task_id: taskId });
+        toast("已请求停止任务，将在当前生成步骤结束后生效");
+        await refreshTasks();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    async function restartTask(taskId) {
+      try {
+        const result = await post("/api/tasks/restart", { task_id: taskId });
+        if (result.error) throw new Error(result.error);
+        toast("任务已重新提交");
+        await refreshTasks();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    $("btn-refresh-tasks").onclick = () => refreshTasks();
+
+    function scheduleTaskPolling() {
+      clearInterval(tasksTimer);
+      tasksTimer = setInterval(async () => {
+        const count = await refreshTasks(true);
+        if (activeView !== "tasks" && !count) {
+          // 空闲时仍保持低频刷新，避免任务结束后页面停留在旧数据。
+        }
+      }, 1600);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (activeView === "writer" && !$("writer-list").classList.contains("hidden")) {
+          renderWriterCards();
+        }
+        if (activeView === "works" && !$("works-list").classList.contains("hidden")) {
+          renderWorkCards();
+        }
+        if (activeView === "outline" && currentOutline) {
+          renderOutline(currentOutline);
+        }
+      }, 100);
+    });
+
+    window.addEventListener("beforeunload", (event) => {
+      if (!writerDirty) return;
+      event.preventDefault();
+      event.returnValue = "";
+    });
+
+    async function init() {
+      try {
+        setupHeaderActionGroups();
+        syncHeaderActionGroups();
+        await loadProjects();
+        await loadConcept();
+        scheduleTaskPolling();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
