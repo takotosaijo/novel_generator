@@ -234,7 +234,6 @@
     .toolbar,
     .writer-toolbar,
     .reader-toolbar { display: none !important; }
-    .writer-controls .control-section:last-child { display: none; }
     .page-heading h2 {
       margin: 0;
       font-family: "Songti SC", "STSong", serif;
@@ -773,6 +772,7 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
+      position: relative;
     }
     .editor-titlebar {
       flex: 0 0 auto;
@@ -787,6 +787,11 @@
       margin: 0;
       font-family: "Songti SC", "STSong", serif;
       font-size: 19px;
+      min-width: 0;
+      max-width: 62%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
     .status-pill {
       display: inline-flex;
@@ -800,9 +805,155 @@
     }
     .status-pill.generated { color: var(--teal); background: var(--teal-soft); }
     .editor-titlebar .spacer { flex: 1; }
+    .find-replace-panel {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px;
+      border-bottom: 0;
+    }
+    .find-control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .find-control-head h4 {
+      margin: 0;
+    }
+    .find-control-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .find-control-row button { flex: 1; }
+    .find-control-section textarea {
+      width: 100%;
+      flex: 0 0 auto;
+      min-width: 0;
+      height: 34px;
+      min-height: 34px;
+      padding: 6px 9px;
+      resize: none;
+      overflow: hidden;
+      line-height: 20px;
+      font-size: 12px;
+    }
+    .find-count {
+      min-width: 48px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .find-case {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .find-case input { width: 14px; height: 14px; accent-color: var(--accent); }
+    .find-control-row button,
+    .find-control-section > button {
+      min-height: 32px;
+      height: 32px;
+      padding: 0 9px;
+      font-size: 11px;
+    }
+    .find-results {
+      flex: 1;
+      min-height: 80px;
+      margin-top: 2px;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+      overscroll-behavior: contain;
+    }
+    .find-result-item {
+      display: block;
+      width: 100%;
+      padding: 7px 9px;
+      border: 0;
+      border-bottom: 1px solid #eee6da;
+      color: #595249;
+      background: transparent;
+      text-align: left;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .find-result-item:hover { background: #f3ede4; }
+    .find-result-item.active { color: var(--teal); background: var(--teal-soft); }
+    .find-result-line {
+      display: inline-block;
+      min-width: 46px;
+      margin-right: 6px;
+      color: var(--muted);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+    .find-result-item mark {
+      color: #6f2f20;
+      border-radius: 3px;
+      background: #f4cba5;
+    }
+    .find-message {
+      min-height: 16px;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .editor-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+      background: #fffefb;
+    }
+    .line-number-gutter {
+      flex: 0 0 54px;
+      width: 54px;
+      overflow: hidden;
+      border-right: 1px solid #eee6da;
+      color: #a59b8e;
+      background: #f8f4ec;
+      user-select: none;
+    }
+    #line-numbers {
+      padding: 28px 8px 28px 0;
+      will-change: transform;
+    }
+    .line-number-row {
+      min-height: 33.15px;
+      padding-right: 1px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 10px;
+      line-height: 33.15px;
+      text-align: right;
+    }
+    .line-number-row.active {
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+    .line-measure {
+      position: absolute;
+      left: -10000px;
+      top: 0;
+      visibility: hidden;
+      pointer-events: none;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .line-measure > div { min-height: 1em; }
     #chapter-editor {
       flex: 1;
-      width: 100%;
+      width: auto;
+      min-width: 0;
       min-height: 0;
       padding: 28px clamp(22px, 5vw, 62px);
       border: 0;
@@ -814,8 +965,14 @@
       font-family: "Songti SC", "STSong", "SimSun", serif;
       font-size: 17px;
       line-height: 1.95;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
     #chapter-editor:focus { box-shadow: inset 0 0 0 2px rgba(180, 71, 46, .06); }
+    #chapter-editor::selection {
+      color: #2a2722;
+      background: #f1c58f;
+    }
     .editor-footer {
       flex: 0 0 auto;
       display: flex;
@@ -834,7 +991,13 @@
       padding: 15px;
       border-bottom: 1px solid var(--line);
     }
+    .writer-controls .control-section:empty { display: none; }
     .control-section:last-child { border-bottom: 0; }
+    .writer-controls .find-replace-panel {
+      flex: 1 1 0;
+      min-height: 0;
+      border-bottom: 0;
+    }
     .control-section h4 {
       margin: 0 0 11px;
       font-size: 12px;
@@ -1190,22 +1353,15 @@
 
     @media (max-width: 1120px) {
       .writer-layout {
-        grid-template-columns: 210px minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) 188px;
+        grid-template-columns: 200px minmax(0, 1fr) 250px;
+        grid-template-rows: minmax(0, 1fr);
       }
       .writer-controls {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: 1fr;
+        grid-column: auto;
+        display: flex;
         overflow: hidden;
       }
-      .writer-controls .panel-head { display: none; }
-      .writer-controls .control-section {
-        min-height: 0;
-        border-bottom: 0;
-        border-right: 1px solid var(--line);
-      }
-      .writer-controls .control-section:last-child { border-right: 0; }
+      .writer-controls .panel-head { display: flex; }
     }
     @media (max-width: 860px) {
       .header-main { flex-wrap: nowrap; gap: 12px; padding-top: 10px; padding-bottom: 7px; }
@@ -1238,6 +1394,31 @@
         border-bottom: 0;
         border-right: 1px solid var(--line);
       }
+      .writer-layout {
+        grid-template-columns: minmax(0, 1fr) 230px;
+        grid-template-rows: 96px minmax(0, 1fr);
+      }
+      .chapter-sidebar {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        height: 96px;
+      }
+      .chapter-sidebar .panel-head { display: none; }
+      #writer-chapter-list {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .chapter-item { min-width: 170px; }
+      .editor-panel { grid-column: 1; grid-row: 2; }
+      .writer-controls {
+        grid-column: 2;
+        grid-row: 2;
+        height: 100%;
+      }
+      .writer-controls .panel-head { display: none; }
     }
     @media (max-width: 700px) {
       .brand { display: none; }
@@ -1252,23 +1433,9 @@
       .header-action-group button { padding: 0 6px; font-size: 11px; }
       .outline-layout { grid-template-columns: 145px minmax(0, 1fr); }
       .outline-index-head, .outline-detail-head { padding: 10px; }
-      .writer-layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: 96px minmax(0, 1fr) 160px;
-      }
-      .chapter-sidebar { height: 96px; }
-      .chapter-sidebar .panel-head { display: none; }
-      #writer-chapter-list {
-        display: flex;
-        gap: 6px;
-        padding: 6px;
-        overflow-x: auto;
-        overflow-y: hidden;
-      }
-      .chapter-item { min-width: 170px; }
       .writer-controls {
-        grid-column: 1;
-        grid-template-columns: 1fr;
+        grid-column: 2;
+        grid-row: 2;
       }
       .writer-controls .control-section { padding: 8px; }
       .writer-controls .control-section h4 { margin-bottom: 5px; }
@@ -1277,6 +1444,9 @@
       .writer-controls .check-row { margin: 4px 0; }
       .writer-controls .full-button { min-height: 35px; height: 35px; }
       .writer-controls .muted-note { display: none; }
+      .line-number-gutter { flex-basis: 44px; width: 44px; }
+      #line-numbers { padding-left: 0; padding-right: 5px; }
+      .line-number-row { font-size: 9px; }
       .writer-toolbar { gap: 7px; margin-bottom: 7px; }
       .writer-toolbar h2 { font-size: 17px; flex: 1; }
       #writer-book-summary { display: none; }
@@ -1475,7 +1645,13 @@
               <div class="spacer"></div>
               <span id="editor-save-state" class="dirty-mark"></span>
             </div>
-            <textarea id="chapter-editor" spellcheck="false" placeholder="从左侧选择章节开始创作…"></textarea>
+            <div class="editor-body">
+              <div id="line-number-gutter" class="line-number-gutter" aria-hidden="true">
+                <div id="line-numbers"></div>
+              </div>
+              <textarea id="chapter-editor" spellcheck="false" placeholder="从左侧选择章节开始创作…"></textarea>
+            </div>
+            <div id="line-measure" class="line-measure" aria-hidden="true"></div>
             <div class="editor-footer">
               <span id="chapter-word-count" class="word-count">0 字</span>
               <span class="muted-note">字数统计忽略空格和换行</span>
@@ -1504,10 +1680,27 @@
               <button id="btn-generate-range" class="primary full-button">生成所选章节</button>
               <div class="muted-note">只生成大纲中存在的连续章节。生成期间当前项目暂时不能编辑，其他项目不受影响。</div>
             </div>
+            <section id="find-replace-panel" class="control-section find-replace-panel">
+              <div class="find-control-head">
+                <h4>查找替换</h4>
+                <span id="find-count" class="find-count">0 / 0</span>
+              </div>
+              <textarea id="find-query" rows="1" placeholder="查找内容" aria-label="查找内容" disabled></textarea>
+              <div class="find-control-row">
+                <label class="find-case"><input id="find-case" type="checkbox" disabled>区分大小写</label>
+                <button id="btn-find-prev" class="secondary" title="上一个匹配项" disabled>上一个</button>
+                <button id="btn-find-next" class="secondary" title="下一个匹配项" disabled>下一个</button>
+              </div>
+              <textarea id="replace-text" rows="1" placeholder="替换为" aria-label="替换内容" disabled></textarea>
+              <div class="find-control-row">
+                <button id="btn-replace-current" class="secondary" disabled>替换当前</button>
+                <button id="btn-replace-all" class="primary" disabled>全部替换</button>
+              </div>
+              <div id="find-message" class="find-message">输入查找内容开始定位。</div>
+              <div id="find-results" class="find-results"></div>
+            </section>
             <div class="control-section">
-              <h4>当前章节</h4>
               <button id="btn-refresh-chapter" class="secondary full-button">重新载入正文</button>
-              <div class="muted-note">保存后会自动记录被修改的句子，可在“修改记录”中一键回退。</div>
             </div>
           </aside>
         </div>
@@ -1616,6 +1809,7 @@
   </div>
   <div id="toast"></div>
 
+  <script src="/find_replace.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     let projects = [];
@@ -1640,6 +1834,12 @@
     let tasksCache = [];
     let taskStatusSnapshot = {};
     let taskLogCache = {};
+    let findMatchesCache = [];
+    let findActiveIndex = -1;
+    let findTimer = null;
+    let lineNumberRows = [];
+    let lineNumbersDirty = true;
+    let lineNumberTimer = null;
     let toastTimer = null;
     let tasksTimer = null;
 
@@ -2380,17 +2580,362 @@
       $("chapter-word-count").textContent = `${countChars($("chapter-editor").value)} 字`;
     }
 
+    function syncLineNumberScroll() {
+      $("line-numbers").style.transform =
+        `translateY(${-$("chapter-editor").scrollTop}px)`;
+    }
+
+    function updateLineNumbers() {
+      clearTimeout(lineNumberTimer);
+      const editor = $("chapter-editor");
+      const style = window.getComputedStyle(editor);
+      const measure = $("line-measure");
+      const width = Math.max(
+        80,
+        editor.clientWidth
+          - (parseFloat(style.paddingLeft) || 0)
+          - (parseFloat(style.paddingRight) || 0)
+      );
+      measure.style.width = `${width}px`;
+      measure.style.fontFamily = style.fontFamily;
+      measure.style.fontSize = style.fontSize;
+      measure.style.fontWeight = style.fontWeight;
+      measure.style.fontStyle = style.fontStyle;
+      measure.style.letterSpacing = style.letterSpacing;
+      measure.style.wordSpacing = style.wordSpacing;
+      measure.style.lineHeight = style.lineHeight;
+      measure.style.tabSize = style.tabSize;
+      measure.style.boxSizing = "border-box";
+
+      const lines = editor.value.split("\n");
+      const measureFragment = document.createDocumentFragment();
+      lines.forEach((line) => {
+        const row = document.createElement("div");
+        row.textContent = line || "\u00a0";
+        row.style.minHeight = style.lineHeight;
+        measureFragment.appendChild(row);
+      });
+      measure.replaceChildren(measureFragment);
+
+      const heights = Array.from(measure.children, (row) =>
+        Math.max(parseFloat(style.lineHeight) || 0, row.offsetHeight)
+      );
+      const gutter = $("line-numbers");
+      gutter.style.paddingTop = style.paddingTop;
+      gutter.style.paddingBottom = style.paddingBottom;
+      const gutterFragment = document.createDocumentFragment();
+      lineNumberRows = heights.map((height, index) => {
+        const row = document.createElement("div");
+        row.className = "line-number-row";
+        row.dataset.line = String(index + 1);
+        row.style.height = `${height}px`;
+        row.style.minHeight = `${height}px`;
+        row.style.lineHeight = style.lineHeight;
+        row.textContent = String(index + 1);
+        gutterFragment.appendChild(row);
+        return row;
+      });
+      gutter.replaceChildren(gutterFragment);
+      lineNumbersDirty = false;
+      syncLineNumberScroll();
+    }
+
+    function scheduleLineNumbers() {
+      lineNumbersDirty = true;
+      clearTimeout(lineNumberTimer);
+      lineNumberTimer = setTimeout(updateLineNumbers, 40);
+    }
+
+    function ensureLineNumbers() {
+      if (lineNumbersDirty) updateLineNumbers();
+    }
+
+    function setActiveLine(lineNumber) {
+      ensureLineNumbers();
+      lineNumberRows.forEach((row, index) => {
+        row.classList.toggle("active", index + 1 === Number(lineNumber));
+      });
+    }
+
+    function clearActiveLine() {
+      lineNumberRows.forEach((row) => row.classList.remove("active"));
+    }
+
+    function centerEditorOnLine(lineNumber) {
+      ensureLineNumbers();
+      const row = lineNumberRows[Number(lineNumber) - 1];
+      if (!row) return;
+      const editor = $("chapter-editor");
+      const target = row.offsetTop + row.offsetHeight / 2 - editor.clientHeight / 2;
+      editor.scrollTop = Math.max(0, target);
+      syncLineNumberScroll();
+      setActiveLine(lineNumber);
+    }
+
+    function setFindMessage(text) {
+      $("find-message").textContent = text || "";
+    }
+
+    function renderFindResults() {
+      const list = $("find-results");
+      if (!findMatchesCache.length) {
+        list.innerHTML = "";
+        return;
+      }
+      const maxVisible = 200;
+      list.innerHTML = findMatchesCache.slice(0, maxVisible).map((match, index) => {
+        const context = NovelFindReplace.matchContext(
+          $("chapter-editor").value,
+          match.start,
+          match.end
+        );
+        return `
+          <button class="find-result-item ${index === findActiveIndex ? "active" : ""}" onclick="selectFindResult(${index})">
+            <span class="find-result-line">第${context.line}行</span>
+            ${context.truncatedLeft ? "…" : ""}${esc(context.prefix)}<mark>${esc(context.value)}</mark>${esc(context.suffix)}${context.truncatedRight ? "…" : ""}
+          </button>`;
+      }).join("") + (
+        findMatchesCache.length > maxVisible
+          ? `<div class="find-message">结果过多，仅显示前 ${maxVisible} 项；可继续使用上一个、下一个定位。</div>`
+          : ""
+      );
+      const active = list.querySelector(".find-result-item.active");
+      if (active) {
+        const listRect = list.getBoundingClientRect();
+        const activeRect = active.getBoundingClientRect();
+        if (activeRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - activeRect.top;
+        } else if (activeRect.bottom > listRect.bottom) {
+          list.scrollTop += activeRect.bottom - listRect.bottom;
+        }
+      }
+    }
+
+    function locateFindMatch(index, focusEditor = false) {
+      if (!findMatchesCache.length) return;
+      findActiveIndex = (index + findMatchesCache.length) % findMatchesCache.length;
+      const match = findMatchesCache[findActiveIndex];
+      const editor = $("chapter-editor");
+      const previousFocus = document.activeElement;
+      editor.focus({ preventScroll: true });
+      editor.setSelectionRange(match.start, match.end);
+      const line = NovelFindReplace.lineNumberAt(editor.value, match.start);
+      centerEditorOnLine(line);
+      if (!focusEditor && previousFocus && previousFocus !== editor) {
+        previousFocus.focus({ preventScroll: true });
+      }
+      $("find-count").textContent = `${findActiveIndex + 1} / ${findMatchesCache.length}`;
+      setFindMessage(
+        `已定位到第 ${line} 行（第 ${findActiveIndex + 1} / ${findMatchesCache.length} 处）。`
+      );
+      renderFindResults();
+    }
+
+    function refreshFindMatches() {
+      const query = $("find-query").value;
+      const caseSensitive = $("find-case").checked;
+      const editor = $("chapter-editor");
+      const caret = editor.selectionEnd;
+      findMatchesCache = NovelFindReplace.findMatches(
+        editor.value,
+        query,
+        caseSensitive
+      );
+      if (!findMatchesCache.length) {
+        findActiveIndex = -1;
+        clearActiveLine();
+        $("find-count").textContent = "0 / 0";
+        renderFindResults();
+        if (query) setFindMessage("未找到匹配内容。");
+        else setFindMessage("输入查找内容开始定位。");
+        return;
+      }
+      let target = findMatchesCache.findIndex((match) => match.end > caret);
+      if (target < 0) target = 0;
+      locateFindMatch(target);
+    }
+
+    function scheduleFindRefresh() {
+      clearTimeout(findTimer);
+      findTimer = setTimeout(() => {
+        if (writerChapterNum != null) refreshFindMatches();
+      }, 80);
+    }
+
+    function focusFindReplace(focusReplace = false) {
+      if (writerChapterNum == null) return;
+      const editor = $("chapter-editor");
+      const selected = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+      if (selected) {
+        $("find-query").value = selected;
+      }
+      refreshFindMatches();
+      const target = focusReplace ? $("replace-text") : $("find-query");
+      target.focus();
+      if (target === $("find-query")) target.select();
+    }
+
+    function leaveFindReplace() {
+      clearTimeout(findTimer);
+      if (writerChapterNum != null) $("chapter-editor").focus();
+    }
+
+    function resetFindReplace() {
+      clearTimeout(findTimer);
+      findMatchesCache = [];
+      findActiveIndex = -1;
+      $("find-query").value = "";
+      $("replace-text").value = "";
+      $("find-case").checked = false;
+      $("find-count").textContent = "0 / 0";
+      $("find-results").innerHTML = "";
+      lineNumbersDirty = true;
+      updateLineNumbers();
+      setFindMessage("输入查找内容开始定位。");
+    }
+
+    function setFindControlsEnabled(enabled) {
+      [
+        "find-query",
+        "replace-text",
+        "find-case",
+        "btn-find-prev",
+        "btn-find-next",
+        "btn-replace-current",
+        "btn-replace-all"
+      ].forEach((id) => {
+        $(id).disabled = !enabled;
+      });
+    }
+
+    function selectFindResult(index) {
+      locateFindMatch(index, true);
+    }
+
+    function moveFindMatch(delta) {
+      if (!findMatchesCache.length) {
+        refreshFindMatches();
+        if (!findMatchesCache.length) return;
+      }
+      locateFindMatch(findActiveIndex + delta);
+    }
+
+    function replaceCurrentMatch() {
+      if (!findMatchesCache.length || findActiveIndex < 0) {
+        setFindMessage("当前没有可替换的匹配项。");
+        return;
+      }
+      const match = findMatchesCache[findActiveIndex];
+      const replacement = $("replace-text").value;
+      if (replacement === match.text) {
+        setFindMessage("替换内容与当前匹配内容相同。");
+        moveFindMatch(1);
+        return;
+      }
+      const editor = $("chapter-editor");
+      editor.setRangeText(replacement, match.start, match.end, "end");
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      clearTimeout(findTimer);
+      refreshFindMatches();
+      setFindMessage(`已替换 1 处，并定位到下一个匹配项。`);
+    }
+
+    function replaceAllMatches() {
+      if (!findMatchesCache.length) {
+        setFindMessage("当前没有可替换的匹配项。");
+        return;
+      }
+      const count = findMatchesCache.length;
+      const replacement = $("replace-text").value;
+      const editor = $("chapter-editor");
+      const updated = NovelFindReplace.replaceMatches(
+        editor.value,
+        findMatchesCache,
+        replacement
+      );
+      if (updated === editor.value) {
+        setFindMessage("替换内容与查找内容相同，未修改正文。");
+        return;
+      }
+      editor.value = updated;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      clearTimeout(findTimer);
+      refreshFindMatches();
+      setFindMessage(`已全部替换 ${count} 处。`);
+      toast(`已全部替换 ${count} 处`);
+    }
+
+    $("btn-find-prev").onclick = () => moveFindMatch(-1);
+    $("btn-find-next").onclick = () => moveFindMatch(1);
+    $("btn-replace-current").onclick = replaceCurrentMatch;
+    $("btn-replace-all").onclick = replaceAllMatches;
+    $("find-query").addEventListener("focus", () => {
+      if ($("find-query").value || writerChapterNum == null) return;
+      const editor = $("chapter-editor");
+      const selected = editor.value.slice(editor.selectionStart, editor.selectionEnd);
+      if (selected) {
+        $("find-query").value = selected;
+        refreshFindMatches();
+      }
+    });
+    $("find-query").addEventListener("input", scheduleFindRefresh);
+    $("find-case").addEventListener("change", refreshFindMatches);
+    $("find-query").addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        moveFindMatch(event.shiftKey ? -1 : 1);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        leaveFindReplace();
+      }
+    });
+    $("replace-text").addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        replaceCurrentMatch();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        leaveFindReplace();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (
+        activeView !== "writer" ||
+        $("writer-workspace").classList.contains("hidden")
+      ) {
+        return;
+      }
+      const modifier = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (modifier && key === "f") {
+        event.preventDefault();
+        focusFindReplace(false);
+      } else if (modifier && key === "h") {
+        event.preventDefault();
+        focusFindReplace(true);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        leaveFindReplace();
+      }
+    });
+
     $("chapter-editor").addEventListener("input", () => {
       if (writerChapterNum == null) return;
       writerDirty = true;
       $("editor-save-state").textContent = "有未保存修改";
       syncEditorWords();
+      scheduleLineNumbers();
+      scheduleFindRefresh();
     });
+    $("chapter-editor").addEventListener("scroll", syncLineNumberScroll);
 
     async function selectChapter(num, force = false) {
       if (!force && writerDirty && !confirm("当前章节有未保存修改，仍要切换吗？")) return;
       try {
         const chapter = await get(`/api/chapter?project_id=${encodeURIComponent(currentProjectId)}&num=${num}`);
+        resetFindReplace();
         writerChapterNum = Number(num);
         writerChapterGenerated = !!chapter.generated;
         writerDirty = false;
@@ -2402,8 +2947,11 @@
         $("editor-save-state").textContent = "";
         $("btn-chapter-history").disabled = false;
         $("btn-save-chapter").disabled = false;
+        setFindControlsEnabled(true);
         renderChapterSidebar();
         syncEditorWords();
+        lineNumbersDirty = true;
+        updateLineNumbers();
       } catch (error) {
         toast(error.message, true);
       }
@@ -2419,7 +2967,11 @@
       $("editor-save-state").textContent = "";
       $("btn-chapter-history").disabled = true;
       $("btn-save-chapter").disabled = true;
+      resetFindReplace();
+      setFindControlsEnabled(false);
       syncEditorWords();
+      lineNumbersDirty = true;
+      updateLineNumbers();
     }
 
     $("btn-save-chapter").onclick = async () => {
@@ -2859,6 +3411,16 @@
         }
         if (activeView === "outline" && currentOutline) {
           renderOutline(currentOutline);
+        }
+        if (activeView === "writer" && writerChapterNum != null) {
+          lineNumbersDirty = true;
+          updateLineNumbers();
+          if (findActiveIndex >= 0 && findMatchesCache[findActiveIndex]) {
+            const match = findMatchesCache[findActiveIndex];
+            centerEditorOnLine(
+              NovelFindReplace.lineNumberAt($("chapter-editor").value, match.start)
+            );
+          }
         }
       }, 100);
     });

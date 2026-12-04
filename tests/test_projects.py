@@ -247,6 +247,10 @@ def test_http_history_and_export_endpoints(tmp_path):
             body = response.read().decode("utf-8")
             assert "attachment" in response.headers["Content-Disposition"]
         assert "修改后一句" in body
+        with urllib.request.urlopen(f"{root}/find_replace.js") as response:
+            script = response.read().decode("utf-8")
+        assert "NovelFindReplace" in script
+        assert "findMatches" in script
     finally:
         server.shutdown()
         server.server_close()

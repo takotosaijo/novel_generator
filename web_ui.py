@@ -19,6 +19,7 @@ from utils import sanitize_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(BASE_DIR, "web", "index.html")
+FIND_REPLACE_JS_PATH = os.path.join(BASE_DIR, "web", "find_replace.js")
 RUNTIME_DIR = ".runtime"
 
 KIND_LABELS = {
@@ -711,6 +712,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _serve_javascript(self):
+        try:
+            with open(FIND_REPLACE_JS_PATH, "r", encoding="utf-8") as f:
+                body = f.read().encode("utf-8")
+        except OSError:
+            self._send_json({"error": "web/find_replace.js 不存在"}, 500)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/javascript; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
@@ -726,6 +742,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 self._serve_html()
+            elif path == "/find_replace.js":
+                self._serve_javascript()
             elif path == "/api/version":
                 self._send_json({"version": 3, "projects_api": True, "history_api": True})
             elif path == "/api/projects":
